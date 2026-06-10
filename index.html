@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة المولدات الذكية والدعم الإنساني للطاقة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 50: '#f0f4f8', 100: '#d9e2ec', 200: '#bcccdc', 500: '#334e68', 800: '#102a43', 900: '#0a192f', 950: '#050d1a' },
+                        sky: { 50: '#f0f9ff', 100: '#e0f2fe', 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7' },
+                        emerald: { 50: '#ecfdf5', 100: '#d1fae5', 400: '#34d399', 500: '#10b981', 600: '#059669' },
+                        amber: { 50: '#fffbeb', 100: '#fef3c7', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        rose: { 50: '#fff1f2', 100: '#fee2e2', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48' }
+                    },
+                    fontFamily: { sans: ['Cairo', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'slide-in': 'slideIn 0.3s ease-out',
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
+                        slideIn: { '0%': { transform: 'translateX(20px)', opacity: '0' }, '100%': { transform: 'translateX(0)', opacity: '1' } },
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cairo@5.0.17/arabic.css">
+    <style>
+        * { font-family: 'Cairo', sans-serif; }
+        body { background-color: #f8fafc; overflow-x: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .glass-dark { background: rgba(10, 25, 47, 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 0.8); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .gradient-text { background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero-bg { background: linear-gradient(135deg, #0a192f 0%, #102a43 50%, #050d1a 100%); }
+        .map-path { transition: all 0.3s ease; cursor: pointer; }
+        .map-path:hover { fill: #0ea5e9; filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.5)); }
+        .map-path.active { fill: #10b981; }
+        .pulse-dot { animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // --- ICONS ---
+        const Icon = ({ name, className = "w-5 h-5" }) => {
+            const icons = {
+                home: <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10" />,
+                users: <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75" />,
+                zap: <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />,
+                map: <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />,
+                activity: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
+                settings: <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />,
+                bell: <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0" />,
+                file: <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8" />,
+                heart: <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />,
+                shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
+                alert: <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01" />,
+                trend: <path d="M23 6l-9.5 9.5-5-5L1 18 M17 6h6v6" />,
+                dollar: <path d="M12 1v22 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />,
+                clock: <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z M12 6v6l4 2" />,
+                check: <path d="M20 6L9 17l-5-5" />,
+                x: <path d="M18 6L6 18 M6 6l12 12" />,
+                menu: <path d="M3 12h18 M3 6h18 M3 18h18" />,
+                chevronLeft: <path d="M15 18l-6-6 6-6" />,
+                chevronRight: <path d="M9 18l6-6-6-6" />,
+                logout: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9" />,
+                cpu: <path d="M4 4h16v16H4z M9 9h6v6H9z M9 1v3 M15 1v3 M9 20v3 M15 20v3 M20 9h3 M20 14h3 M1 9h3 M1 14h3" />,
+                database: <path d="M12 2C6.48 2 2 4.02 2 6.5S6.48 11 12 11s10-2.02 10-4.5S17.52 2 12 2z M2 12c0 2.48 4.48 4.5 10 4.5s10-2.02 10-4.5 M2 17.5c0 2.48 4.48 4.5 10 4.5s10-2.02 10-4.5" />,
+                globe: <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z M2 12h20 M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />,
+                star: <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />,
+                award: <path d="M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M8.21 13.89L7 23l5-3 5 3-1.21-9.12" />,
+                search: <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35" />,
+                filter: <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" />,
+                download: <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3" />,
+                eye: <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />,
+                edit: <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />,
+                trash: <path d="M3 6h18 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />,
+                plus: <path d="M12 5v14 M5 12h14" />,
+                mail: <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z M22 6l-10 7L2 6" />,
+                phone: <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />,
+                location: <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />,
+                calendar: <path d="M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z M16 2v4 M8 2v4 M3 10h18" />,
+                briefcase: <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />,
+                help: <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3 M12 17h.01 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />,
+                lock: <path d="M19 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2z M7 11V7a5 5 0 0 1 10 0v4" />,
+                user: <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />,
+                layers: <path d="M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5" />,
+                barChart: <path d="M12 20V10 M18 20V4 M6 20v-4" />,
+                pieChart: <path d="M21.21 15.89A10 10 0 1 1 8 2.83 M22 12A10 10 0 0 0 12 2v10z" />,
+                wifi: <path d="M5 12.55a11 11 0 0 1 14.08 0 M1.42 9a16 16 0 0 1 21.16 0 M8.53 16.11a6 6 0 0 1 6.95 0 M12 20h.01" />,
+                thermometer: <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />,
+                target: <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z M12 6a6 6 0 1 0 6 6 6 6 0 0 0-6-6z M12 10a2 2 0 1 0 2 2 2 2 0 0 0-2-2z" />,
+                arrowUp: <path d="M12 19V5 M5 12l7-7 7 7" />,
+                arrowDown: <path d="M12 5v14 M19 12l-7 7-7-7" />,
+            };
+            return (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    {icons[name]}
+                </svg>
+            );
+        };
+
+        // --- CHART COMPONENTS ---
+        const LineChart = ({ data, color = "#0ea5e9", height = 200 }) => {
+            const max = Math.max(...data.map(d => d.value));
+            const min = Math.min(...data.map(d => d.value));
+            const range = max - min || 1;
+            const width = 100;
+            const points = data.map((d, i) => {
+                const x = (i / (data.length - 1)) * width;
+                const y = 100 - ((d.value - min) / range) * 80 - 10;
+                return `${x},${y}`;
+            }).join(' ');
+            const areaPoints = `0,100 ${points} 100,100`;
+            return (
+                <svg viewBox="0 0 100 100" className="w-full" style={{ height }} preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id={`grad-${color}`} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={color} stopOpacity="0.3" />
+                            <stop offset="100%" stopColor={color} stopOpacity="0" />
+                        </linearGradient>
+                    </defs>
+                    <polygon points={areaPoints} fill={`url(#grad-${color})`} />
+                    <polyline points={points} fill="none" stroke={color} strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+                    {data.map((d, i) => {
+                        const x = (i / (data.length - 1)) * width;
+                        const y = 100 - ((d.value - min) / range) * 80 - 10;
+                        return <circle key={i} cx={x} cy={y} r="1" fill={color} />;
+                    })}
+                </svg>
+            );
+        };
+
+        const BarChart = ({ data, color = "#10b981", height = 200 }) => {
+            const max = Math.max(...data.map(d => d.value));
+            return (
+                <svg viewBox="0 0 100 100" className="w-full" style={{ height }} preserveAspectRatio="none">
+                    {data.map((d, i) => {
+                        const barWidth = 80 / data.length;
+                        const x = (i / data.length) * 100 + barWidth / 2;
+                        const barHeight = (d.value / max) * 80;
+                        const y = 100 - barHeight;
+                        return (
+                            <rect key={i} x={x - barWidth/2 + 1} y={y} width={barWidth - 2} height={barHeight} fill={color} rx="1" opacity="0.8" />
+                        );
+                    })}
+                </svg>
+            );
+        };
+
+        const DonutChart = ({ data, size = 160 }) => {
+            const total = data.reduce((sum, d) => sum + d.value, 0);
+            let cumulative = 0;
+            const radius = 40;
+            const circumference = 2 * Math.PI * radius;
+            return (
+                <svg viewBox="0 0 100 100" width={size} height={size}>
+                    {data.map((d, i) => {
+                        const strokeDasharray = `${(d.value / total) * circumference} ${circumference}`;
+                        const strokeDashoffset = -cumulative * circumference;
+                        cumulative += d.value / total;
+                        return (
+                            <circle key={i} cx="50" cy="50" r={radius} fill="none" stroke={d.color} strokeWidth="12"
+                                strokeDasharray={strokeDasharray} strokeDashoffset={strokeDashoffset}
+                                transform="rotate(-90 50 50)" className="transition-all duration-500" />
+                        );
+                    })}
+                    <text x="50" y="50" textAnchor="middle" dominantBaseline="middle" className="text-lg font-bold fill-slate-800" style={{ fontSize: '14px' }}>{total}</text>
+                </svg>
+            );
+        };
+
+        const GaugeChart = ({ value, max = 100, label, color = "#0ea5e9" }) => {
+            const percentage = (value / max) * 100;
+            const radius = 40;
+            const circumference = Math.PI * radius;
+            const strokeDashoffset = circumference - (percentage / 100) * circumference;
+            return (
+                <div className="flex flex-col items-center">
+                    <svg viewBox="0 0 100 55" width="160" height="90">
+                        <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#e2e8f0" strokeWidth="8" strokeLinecap="round" />
+                        <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke={color} strokeWidth="8" strokeLinecap="round"
+                            strokeDasharray={`${circumference}`} strokeDashoffset={strokeDashoffset} className="transition-all duration-1000" />
+                        <text x="50" y="45" textAnchor="middle" className="font-bold fill-slate-800" style={{ fontSize: '12px' }}>{value}%</text>
+                    </svg>
+                    <span className="text-sm text-slate-600 mt-1">{label}</span>
+                </div>
+            );
+        };
+
+        // --- GIS MAP COMPONENT ---
+        const GazaMap = ({ activeRegion, onRegionClick, showGenerators = true, showHumanitarian = true }) => {
+            const regions = [
+                { id: 'north', name: 'شمال غزة', path: 'M 120 20 L 220 20 L 230 60 L 130 70 Z', cx: 175, cy: 45 },
+                { id: 'gaza', name: 'غزة', path: 'M 130 70 L 230 60 L 240 110 L 140 120 Z', cx: 185, cy: 90 },
+                { id: 'deir', name: 'دير البلح', path: 'M 140 120 L 240 110 L 250 160 L 150 170 Z', cx: 195, cy: 140 },
+                { id: 'khan', name: 'خان يونس', path: 'M 150 170 L 250 160 L 260 220 L 160 230 Z', cx: 205, cy: 195 },
+                { id: 'rafah', name: 'رفح', path: 'M 160 230 L 260 220 L 270 280 L 170 290 Z', cx: 215, cy: 255 },
+            ];
+
+            const generators = [
+                { x: 170, y: 40, status: 'active' }, { x: 190, y: 85, status: 'warning' },
+                { x: 200, y: 135, status: 'active' }, { x: 210, y: 190, status: 'active' },
+                { x: 220, y: 250, status: 'critical' }, { x: 160, y: 60, status: 'active' },
+            ];
+
+            const humanitarian = [
+                { x: 180, y: 50 }, { x: 175, y: 100 }, { x: 190, y: 150 },
+                { x: 200, y: 210 }, { x: 215, y: 260 },
+            ];
+
+            return (
+                <div className="relative w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 rounded-2xl overflow-hidden border border-slate-200">
+                    <svg viewBox="0 0 400 320" className="w-full h-full">
+                        <defs>
+                            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#cbd5e1" strokeWidth="0.5" opacity="0.5" />
+                            </pattern>
+                            <filter id="glow">
+                                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                            </filter>
+                        </defs>
+                        <rect width="400" height="320" fill="url(#grid)" />
+                        <text x="30" y="160" fill="#94a3b8" fontSize="12" transform="rotate(-90 30 160)" opacity="0.6">البحر الأبيض المتوسط</text>
+                        {regions.map(region => (
+                            <g key={region.id} onClick={() => onRegionClick(region.id)} className="cursor-pointer">
+                                <path d={region.path} fill={activeRegion === region.id ? '#10b981' : '#e2e8f0'}
+                                    stroke="#94a3b8" strokeWidth="1" className="map-path transition-all duration-300 hover:fill-sky-400" />
+                                <text x={region.cx} y={region.cy} textAnchor="middle" fontSize="11" fill="#334e68" fontWeight="600" pointerEvents="none">
+                                    {region.name}
+                                </text>
+                            </g>
+                        ))}
+                        {showGenerators && generators.map((gen, i) => (
+                            <g key={`gen-${i}`}>
+                                <circle cx={gen.x} cy={gen.y} r="8" fill={gen.status === 'active' ? '#10b981' : gen.status === 'warning' ? '#f59e0b' : '#ef4444'} opacity="0.3" className="pulse-dot" />
+                                <circle cx={gen.x} cy={gen.y} r="4" fill={gen.status === 'active' ? '#10b981' : gen.status === 'warning' ? '#f59e0b' : '#ef4444'} stroke="white" strokeWidth="1.5" />
+                            </g>
+                        ))}
+                        {showHumanitarian && humanitarian.map((h, i) => (
+                            <g key={`hum-${i}`}>
+                                <circle cx={h.x} cy={h.y} r="6" fill="#0ea5e9" opacity="0.3" className="pulse-dot" style={{ animationDelay: `${i * 0.3}s` }} />
+                                <circle cx={h.x} cy={h.y} r="3" fill="#0ea5e9" stroke="white" strokeWidth="1" />
+                            </g>
+                        ))}
+                    </svg>
+                    <div className="absolute bottom-4 right-4 glass-card p-3 rounded-xl text-xs space-y-2">
+                        <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-emerald-500"></span>مولد نشط</div>
+                        <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-amber-500"></span>مولد تحت الصيانة</div>
+                        <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-red-500"></span>مولد متوقف</div>
+                        <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-sky-500"></span>حالة إنسانية</div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- UI COMPONENTS ---
+        const Card = ({ children, className = "", title, action }) => (
+            <div className={`glass-card rounded-2xl p-6 ${className}`}>
+                {(title || action) && (
+                    <div className="flex justify-between items-center mb-4">
+                        {title && <h3 className="text-lg font-bold text-slate-800">{title}</h3>}
+                        {action}
+                    </div>
+                )}
+                {children}
+            </div>
+        );
+
+        const StatCard = ({ title, value, change, icon, color = "sky", trend = "up", suffix = "" }) => (
+            <div className="glass-card rounded-2xl p-6 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+                <div className="flex justify-between items-start mb-4">
+                    <div className={`p-3 rounded-xl bg-${color}-50 text-${color}-600`}>
+                        <Icon name={icon} className="w-6 h-6" />
+                    </div>
+                    <span className={`text-xs font-bold px-2 py-1 rounded-full ${trend === 'up' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
+                        {trend === 'up' ? '+' : ''}{change}%
+                    </span>
+                </div>
+                <h4 className="text-slate-500 text-sm mb-1">{title}</h4>
+                <p className="text-3xl font-bold text-slate-800">{value} <span className="text-lg text-slate-400 font-normal">{suffix}</span></p>
+            </div>
+        );
+
+        const Badge = ({ children, color = "sky" }) => (
+            <span className={`px-3 py-1 rounded-full text-xs font-bold bg-${color}-50 text-${color}-700 border border-${color}-100`}>
+                {children}
+            </span>
+        );
+
+        const Button = ({ children, variant = "primary", className = "", onClick, icon }) => {
+            const variants = {
+                primary: "bg-gradient-to-l from-sky-500 to-emerald-500 text-white hover:shadow-lg hover:shadow-sky-500/25",
+                secondary: "bg-slate-100 text-slate-700 hover:bg-slate-200",
+                outline: "border-2 border-slate-200 text-slate-700 hover:border-sky-500 hover:text-sky-500",
+                danger: "bg-rose-500 text-white hover:bg-rose-600",
+                ghost: "text-slate-600 hover:bg-slate-100",
+            };
+            return (
+                <button onClick={onClick} className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 flex items-center gap-2 ${variants[variant]} ${className}`}>
+                    {icon && <Icon name={icon} className="w-4 h-4" />}
+                    {children}
+                </button>
+            );
+        };
+
+        const ProgressBar = ({ value, color = "sky", label }) => (
+            <div className="w-full">
+                {label && <div className="flex justify-between text-xs mb-1"><span className="text-slate-600">{label}</span><span className="font-bold text-slate-800">{value}%</span></div>}
+                <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div className={`h-full bg-${color}-500 rounded-full transition-all duration-1000`} style={{ width: `${value}%` }}></div>
+                </div>
+            </div>
+        );
+
+        const DataTable = ({ columns, data }) => (
+            <div className="overflow-x-auto custom-scrollbar rounded-xl border border-slate-100">
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50/80">
+                            {columns.map((col, i) => <th key={i} className="text-right py-4 px-5 text-slate-500 font-bold text-xs uppercase tracking-wider">{col.header}</th>)}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {data.map((row, i) => (
+                            <tr key={i} className="border-b border-slate-100 hover:bg-sky-50/30 transition-colors last:border-0">
+                                {columns.map((col, j) => <td key={j} className="py-4 px-5 text-slate-700 font-medium">{col.render ? col.render(row) : row[col.accessor]}</td>)}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        );
+
+        // --- PUBLIC NAVBAR ---
+        const Navbar = ({ currentView, setCurrentView, isAuthenticated, onLogout }) => {
+            const [mobileMenu, setMobileMenu] = useState(false);
+            const links = [
+                { id: 'home', label: 'الرئيسية' },
+                { id: 'features', label: 'المميزات' },
+                { id: 'humanitarian', label: 'الدعم الإنساني' },
+                { id: 'ai-features', label: 'الذكاء الاصطناعي' },
+                { id: 'gis', label: 'الخريطة' },
+                { id: 'contact', label: 'اتصل بنا' },
+            ];
+
+            return (
+                <nav className="fixed top-0 right-0 left-0 z-50 glass border-b border-white/20">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="flex justify-between items-center h-16">
+                            <div className="flex items-center gap-3 cursor-pointer" onClick={() => setCurrentView('home')}>
+                                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white">
+                                    <Icon name="zap" className="w-6 h-6" />
+                                </div>
+                                <div>
+                                    <h1 className="font-bold text-slate-800 text-sm leading-tight">منصة الطاقة الذكية</h1>
+                                    <p className="text-xs text-slate-500 leading-tight">لدعم قطاع غزة</p>
+                                </div>
+                            </div>
+                            <div className="hidden lg:flex items-center gap-1">
+                                {links.map(link => (
+                                    <button key={link.id} onClick={() => setCurrentView(link.id)}
+                                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${currentView === link.id ? 'bg-sky-50 text-sky-600' : 'text-slate-600 hover:bg-slate-50'}`}>
+                                        {link.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="hidden lg:flex items-center gap-3">
+                                {isAuthenticated ? (
+                                    <div className="flex items-center gap-3">
+                                        <button onClick={() => setCurrentView('admin')} className="px-4 py-2 rounded-xl bg-gradient-to-l from-sky-500 to-emerald-500 text-white text-sm font-bold hover:shadow-lg transition-all">لوحة التحكم</button>
+                                        <button onClick={onLogout} className="p-2 rounded-xl text-slate-500 hover:bg-slate-100"><Icon name="logout" className="w-5 h-5" /></button>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <button onClick={() => setCurrentView('login')} className="px-4 py-2 rounded-xl text-slate-700 font-bold text-sm hover:bg-slate-100 transition-all">تسجيل الدخول</button>
+                                        <button onClick={() => setCurrentView('register')} className="px-4 py-2 rounded-xl bg-gradient-to-l from-sky-500 to-emerald-500 text-white font-bold text-sm hover:shadow-lg transition-all">إنشاء حساب</button>
+                                    </>
+                                )}
+                            </div>
+                            <button onClick={() => setMobileMenu(!mobileMenu)} className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                                <Icon name={mobileMenu ? "x" : "menu"} className="w-6 h-6" />
+                            </button>
+                        </div>
+                    </div>
+                    {mobileMenu && (
+                        <div className="lg:hidden glass border-t border-white/20 p-4 space-y-2 animate-slide-in">
+                            {links.map(link => (
+                                <button key={link.id} onClick={() => { setCurrentView(link.id); setMobileMenu(false); }}
+                                    className={`block w-full text-right px-4 py-3 rounded-xl text-sm font-medium ${currentView === link.id ? 'bg-sky-50 text-sky-600' : 'text-slate-600 hover:bg-slate-50'}`}>
+                                    {link.label}
+                                </button>
+                            ))}
+                            <div className="pt-3 border-t border-slate-200 space-y-2">
+                                {isAuthenticated ? (
+                                    <>
+                                        <button onClick={() => { setCurrentView('admin'); setMobileMenu(false); }} className="block w-full px-4 py-3 rounded-xl bg-gradient-to-l from-sky-500 to-emerald-500 text-white text-sm font-bold text-center">لوحة التحكم</button>
+                                        <button onClick={onLogout} className="block w-full px-4 py-3 rounded-xl text-rose-600 text-sm font-bold text-center">تسجيل الخروج</button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button onClick={() => { setCurrentView('login'); setMobileMenu(false); }} className="block w-full px-4 py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold text-center">تسجيل الدخول</button>
+                                        <button onClick={() => { setCurrentView('register'); setMobileMenu(false); }} className="block w-full px-4 py-3 rounded-xl bg-gradient-to-l from-sky-500 to-emerald-500 text-white text-sm font-bold text-center">إنشاء حساب</button>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </nav>
+            );
+        };
+
+        // --- PUBLIC PAGES ---
+        const HomePage = ({ setCurrentView }) => (
+            <div className="animate-fade-in">
+                <section className="relative min-h-screen flex items-center pt-20 overflow-hidden hero-bg">
+                    <div className="absolute inset-0 opacity-30">
+                        <img src="https://image.qwenlm.ai/public_source/9edbf957-a740-4000-abb4-2f83fd36f234/1ca7f5283-8834-49cd-abed-1402ade4c5bb.png" className="w-full h-full object-cover" alt="hero" />
+                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-l from-navy-950/90 via-navy-900/80 to-transparent"></div>
+                    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid lg:grid-cols-2 gap-12 items-center">
+                        <div className="text-white space-y-6">
+                            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-sm">
+                                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                منصة متكاملة لإدارة الطاقة في قطاع غزة
+                            </div>
+                            <h1 className="text-4xl md:text-6xl font-bold leading-tight">
+                                مستقبل <span className="gradient-text">الطاقة الذكية</span><br/>
+                                والدعم الإنساني
+                            </h1>
+                            <p className="text-lg text-slate-300 leading-relaxed max-w-xl">
+                                منصة متطورة تعتمد على الذكاء الاصطناعي لإدارة المولدات الكهربائية، توزيع الطاقة، الفوترة الذكية، وبرامج الدعم الإنساني للأسر المحتاجة في جميع محافظات غزة.
+                            </p>
+                            <div className="flex flex-wrap gap-4 pt-4">
+                                <button onClick={() => setCurrentView('register')} className="px-8 py-4 rounded-xl bg-gradient-to-l from-sky-500 to-emerald-500 text-white font-bold text-lg hover:shadow-2xl hover:shadow-sky-500/30 transition-all transform hover:-translate-y-1">ابدأ الآن مجاناً</button>
+                                <button onClick={() => setCurrentView('features')} className="px-8 py-4 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white font-bold text-lg hover:bg-white/20 transition-all">استكشف المميزات</button>
+                            </div>
+                            <div className="flex items-center gap-8 pt-8 border-t border-white/10">
+                                <div><p className="text-3xl font-bold text-emerald-400">+1,250</p><p className="text-sm text-slate-400">مولد كهربائي</p></div>
+                                <div><p className="text-3xl font-bold text-sky-400">+85,000</p><p className="text-sm text-slate-400">مشترك نشط</p></div>
+                                <div><p className="text-3xl font-bold text-amber-400">+12,000</p><p className="text-sm text-slate-400">أسرة مدعومة</p></div>
+                            </div>
+                        </div>
+                        <div className="hidden lg:block relative">
+                            <div className="absolute -inset-4 bg-gradient-to-r from-sky-500 to-emerald-500 rounded-3xl blur-3xl opacity-20 animate-pulse-slow"></div>
+                            <div className="relative glass-dark rounded-3xl p-6 border border-white/10 shadow-2xl">
+                                <div className="flex items-center justify-between mb-6">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-3 h-3 rounded-full bg-rose-400"></div>
+                                        <div className="w-3 h-3 rounded-full bg-amber-400"></div>
+                                        <div className="w-3 h-3 rounded-full bg-emerald-400"></div>
+                                    </div>
+                                    <span className="text-xs text-slate-400">لوحة التحكم المباشرة</span>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4 mb-6">
+                                    <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                                        <p className="text-xs text-slate-400 mb-1">إجمالي الاستهلاك</p>
+                                        <p className="text-2xl font-bold text-white">4.2 <span className="text-sm text-slate-400">ميجا واط</span></p>
+                                        <div className="mt-2 h-1 bg-white/10 rounded-full"><div className="h-full w-3/4 bg-emerald-400 rounded-full"></div></div>
+                                    </div>
+                                    <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                                        <p className="text-xs text-slate-400 mb-1">كفاءة الشبكة</p>
+                                        <p className="text-2xl font-bold text-white">94.5<span className="text-sm text-slate-400">%</span></p>
+                                        <div className="mt-2 h-1 bg-white/10 rounded-full"><div className="h-full w-[94%] bg-sky-400 rounded-full"></div></div>
+                                    </div>
+                                </div>
+                                <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                                    <div className="flex justify-between items-center mb-3">
+                                        <span className="text-sm text-slate-300">توقعات الحمل - 24 ساعة</span>
+                                        <Badge color="emerald">مستقر</Badge>
+                                    </div>
+                                    <LineChart data={[{value:30},{value:45},{value:35},{value:60},{value:75},{value:85},{value:70},{value:55},{value:40},{value:50},{value:65},{value:55}]} color="#10b981" height={120} />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="py-16 bg-white">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                            {[
+                                { label: 'محافظة مغطاة', value: '5', icon: 'map', color: 'sky' },
+                                { label: 'ساعة تشغيل يومية', value: '18+', icon: 'clock', color: 'emerald' },
+                                { label: 'نسبة الرضا', value: '96%', icon: 'star', color: 'amber' },
+                                { label: 'توفير في التكاليف', value: '35%', icon: 'dollar', color: 'navy' },
+                            ].map((stat, i) => (
+                                <div key={i} className="text-center p-6 rounded-2xl bg-slate-50 hover:bg-white hover:shadow-xl transition-all duration-300 border border-slate-100">
+                                    <div className={`inline-flex p-3 rounded-xl bg-${stat.color}-50 text-${stat.color}-600 mb-3`}><Icon name={stat.icon} className="w-6 h-6" /></div>
+                                    <p className="text-3xl font-bold text-slate-800 mb-1">{stat.value}</p>
+                                    <p className="text-sm text-slate-500">{stat.label}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                <section className="py-20 bg-slate-50">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="text-center mb-16">
+                            <Badge color="sky">مميزات المنصة</Badge>
+                            <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mt-4 mb-4">حلول متكاملة لإدارة الطاقة</h2>
+                            <p className="text-slate-500 max-w-2xl mx-auto">نقدم مجموعة شاملة من الأدوات الذكية لمالكي المولدات، المشتركين، والمؤسسات الإنسانية</p>
+                        </div>
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {[
+                                { title: 'الفوترة الذكية', desc: 'نظام فوترة آلي دقيق يحسب الاستهلاك الفعلي ويصدر الفواتير تلقائياً مع إشعارات فورية.', icon: 'file', color: 'sky' },
+                                { title: 'التنبؤ بالأعطال', desc: 'خوارزميات ذكاء اصطناعي تتنبأ بالأعطال قبل حدوثها بناءً على ساعات التشغيل ودرجة الحرارة.', icon: 'cpu', color: 'emerald' },
+                                { title: 'توزيع الأحمال', desc: 'نظام موازنة ذكي يوزع الأحمال الكهربائية بين المولدات لضمان الاستقرار ومنع الانقطاع.', icon: 'activity', color: 'navy' },
+                                { title: 'الدعم الإنساني', desc: 'منصة متكاملة لربط الأسر المحتاجة بالمؤسسات المانحة مع نظام أولوية ذكي.', icon: 'heart', color: 'rose' },
+                                { title: 'خرائط GIS تفاعلية', desc: 'تغطية جغرافية شاملة لجميع المولدات ومناطق التغطية والحالات الإنسانية في الوقت الفعلي.', icon: 'map', color: 'sky' },
+                                { title: 'برنامج الولاء', desc: 'نظام مكافآت وخصومات للمشتركين الملتزمين بالدفع مع مستويات برونزية وفضية وذهبية.', icon: 'award', color: 'amber' },
+                            ].map((feature, i) => (
+                                <div key={i} className="glass-card rounded-2xl p-8 hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group">
+                                    <div className={`inline-flex p-4 rounded-2xl bg-${feature.color}-50 text-${feature.color}-600 mb-6 group-hover:scale-110 transition-transform`}><Icon name={feature.icon} className="w-7 h-7" /></div>
+                                    <h3 className="text-xl font-bold text-slate-800 mb-3">{feature.title}</h3>
+                                    <p className="text-slate-500 leading-relaxed">{feature.desc}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                <footer className="bg-navy-950 text-slate-300 py-16">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="grid md:grid-cols-4 gap-12 mb-12">
+                            <div className="md:col-span-2">
+                                <div className="flex items-center gap-3 mb-4">
+                                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white"><Icon name="zap" className="w-6 h-6" /></div>
+                                    <h3 className="text-white font-bold text-lg">منصة الطاقة الذكية</h3>
+                                </div>
+                                <p className="text-slate-400 leading-relaxed max-w-md">منصة وطنية متكاملة لإدارة مولدات الكهرباء والدعم الإنساني في قطاع غزة، مدعومة بأحدث تقنيات الذكاء الاصطناعي.</p>
+                            </div>
+                            <div>
+                                <h4 className="text-white font-bold mb-4">روابط سريعة</h4>
+                                <ul className="space-y-2 text-sm">
+                                    {['الرئيسية', 'المميزات', 'الدعم الإنساني', 'الخريطة', 'اتصل بنا'].map(l => <li key={l}><button className="hover:text-sky-400 transition-colors">{l}</button></li>)}
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 className="text-white font-bold mb-4">تواصل معنا</h4>
+                                <ul className="space-y-3 text-sm">
+                                    <li className="flex items-center gap-2"><Icon name="mail" className="w-4 h-4" /> info@smartenergy.ps</li>
+                                    <li className="flex items-center gap-2"><Icon name="phone" className="w-4 h-4" /> +970 8 2123456</li>
+                                    <li className="flex items-center gap-2"><Icon name="location" className="w-4 h-4" /> غزة، فلسطين</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500">
+                            <p>© 2026 منصة الطاقة الذكية. جميع الحقوق محفوظة.</p>
+                            <div className="flex gap-6">
+                                <button className="hover:text-sky-400">سياسة الخصوصية</button>
+                                <button className="hover:text-sky-400">الشروط والأحكام</button>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        );
+
+        const SimplePage = ({ title, content }) => (
+            <div className="pt-24 pb-16 min-h-screen bg-slate-50 animate-fade-in">
+                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h1 className="text-4xl font-bold text-slate-800 mb-8">{title}</h1>
+                    <div className="glass-card rounded-2xl p-8 md:p-12">
+                        <div className="prose prose-slate max-w-none text-slate-600 leading-relaxed space-y-4">{content}</div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const LoginPage = ({ onLogin, setCurrentView }) => {
+            const [role, setRole] = useState('subscriber');
+            const roles = [
+                { id: 'admin', label: 'مدير النظام', icon: 'shield' },
+                { id: 'generator', label: 'مالك المولد', icon: 'zap' },
+                { id: 'subscriber', label: 'مشترك', icon: 'user' },
+                { id: 'organization', label: 'مؤسسة إنسانية', icon: 'heart' },
+                { id: 'municipality', label: 'مشرف بلدية', icon: 'briefcase' },
+            ];
+            return (
+                <div className="min-h-screen pt-20 pb-16 bg-slate-50 flex items-center justify-center px-4 animate-fade-in">
+                    <div className="w-full max-w-md">
+                        <div className="glass-card rounded-3xl p-8 shadow-2xl">
+                            <div className="text-center mb-8">
+                                <div className="inline-flex p-4 rounded-2xl bg-gradient-to-br from-sky-500 to-emerald-500 text-white mb-4"><Icon name="zap" className="w-8 h-8" /></div>
+                                <h2 className="text-2xl font-bold text-slate-800">تسجيل الدخول</h2>
+                                <p className="text-slate-500 text-sm mt-2">مرحباً بعودتك إلى منصة الطاقة الذكية</p>
+                            </div>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-2">نوع الحساب</label>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {roles.map(r => (
+                                            <button key={r.id} onClick={() => setRole(r.id)}
+                                                className={`p-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${role === r.id ? 'bg-sky-50 text-sky-600 border-2 border-sky-500' : 'bg-slate-50 text-slate-600 border-2 border-transparent hover:bg-slate-100'}`}>
+                                                <Icon name={r.icon} className="w-4 h-4" />{r.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-2">البريد الإلكتروني</label>
+                                    <input type="email" defaultValue="user@smartenergy.ps" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none transition-all" />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-2">كلمة المرور</label>
+                                    <input type="password" defaultValue="••••••••" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none transition-all" />
+                                </div>
+                                <button onClick={() => onLogin(role)} className="w-full py-4 rounded-xl bg-gradient-to-l from-sky-500 to-emerald-500 text-white font-bold text-lg hover:shadow-xl hover:shadow-sky-500/30 transition-all">دخول</button>
+                                <p className="text-center text-sm text-slate-500">ليس لديك حساب؟ <button onClick={() => setCurrentView('register')} className="text-sky-600 font-bold hover:underline">إنشاء حساب جديد</button></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- DASHBOARD LAYOUT ---
+        const Sidebar = ({ role, activeTab, setActiveTab, collapsed, setCollapsed }) => {
+            const menus = {
+                admin: [
+                    { id: 'overview', label: 'نظرة عامة', icon: 'home' },
+                    { id: 'users', label: 'إدارة المستخدمين', icon: 'users' },
+                    { id: 'generators', label: 'إدارة المولدات', icon: 'zap' },
+                    { id: 'organizations', label: 'المؤسسات', icon: 'briefcase' },
+                    { id: 'support', label: 'طلبات الدعم', icon: 'heart' },
+                    { id: 'analytics', label: 'التحليلات', icon: 'barChart' },
+                    { id: 'ai', label: 'مراقبة الذكاء الاصطناعي', icon: 'cpu' },
+                    { id: 'notifications', label: 'مركز الإشعارات', icon: 'bell' },
+                    { id: 'gis', label: 'مركز الخرائط', icon: 'map' },
+                    { id: 'audit', label: 'سجلات التدقيق', icon: 'file' },
+                    { id: 'settings', label: 'الإعدادات', icon: 'settings' },
+                ],
+                generator: [
+                    { id: 'overview', label: 'نظرة عامة', icon: 'home' },
+                    { id: 'subscribers', label: 'المشتركون', icon: 'users' },
+                    { id: 'billing', label: 'الفوترة والفواتير', icon: 'file' },
+                    { id: 'payments', label: 'المدفوعات', icon: 'dollar' },
+                    { id: 'debts', label: 'الديون المستحقة', icon: 'alert' },
+                    { id: 'load', label: 'مراقبة الأحمال', icon: 'activity' },
+                    { id: 'faults', label: 'التنبؤ بالأعطال', icon: 'cpu' },
+                    { id: 'maintenance', label: 'الصيانة', icon: 'settings' },
+                    { id: 'offers', label: 'العروض والخصومات', icon: 'award' },
+                    { id: 'ratings', label: 'تقييمات العملاء', icon: 'star' },
+                    { id: 'reports', label: 'التقارير', icon: 'barChart' },
+                    { id: 'settings', label: 'الإعدادات', icon: 'settings' },
+                ],
+                subscriber: [
+                    { id: 'overview', label: 'نظرة عامة', icon: 'home' },
+                    { id: 'subscription', label: 'اشتراكي', icon: 'zap' },
+                    { id: 'consumption', label: 'الاستهلاك', icon: 'activity' },
+                    { id: 'bills', label: 'الفواتير', icon: 'file' },
+                    { id: 'payments', label: 'المدفوعات', icon: 'dollar' },
+                    { id: 'notifications', label: 'الإشعارات', icon: 'bell' },
+                    { id: 'complaints', label: 'الشكاوى', icon: 'alert' },
+                    { id: 'faults', label: 'تتبع الأعطال', icon: 'cpu' },
+                    { id: 'loyalty', label: 'برنامج الولاء', icon: 'award' },
+                    { id: 'discounts', label: 'الخصومات', icon: 'star' },
+                    { id: 'profile', label: 'الملف الشخصي', icon: 'user' },
+                ],
+                organization: [
+                    { id: 'overview', label: 'نظرة عامة', icon: 'home' },
+                    { id: 'families', label: 'الأسر المدعومة', icon: 'users' },
+                    { id: 'requests', label: 'طلبات الدعم', icon: 'heart' },
+                    { id: 'sponsorship', label: 'برنامج الكفالة', icon: 'award' },
+                    { id: 'donations', label: 'إدارة التبرعات', icon: 'dollar' },
+                    { id: 'reports', label: 'التقارير', icon: 'barChart' },
+                    { id: 'impact', label: 'مقاييس الأثر', icon: 'pieChart' },
+                    { id: 'settings', label: 'الإعدادات', icon: 'settings' },
+                ],
+                municipality: [
+                    { id: 'overview', label: 'نظرة عامة', icon: 'home' },
+                    { id: 'monitoring', label: 'مراقبة المولدات', icon: 'activity' },
+                    { id: 'coverage', label: 'مناطق التغطية', icon: 'map' },
+                    { id: 'outages', label: 'تتبع الانقطاعات', icon: 'alert' },
+                    { id: 'demand', label: 'تحليل الطلب', icon: 'barChart' },
+                    { id: 'infrastructure', label: 'تقارير البنية', icon: 'layers' },
+                    { id: 'gis', label: 'تحليلات GIS', icon: 'globe' },
+                    { id: 'emergency', label: 'مركز الطوارئ', icon: 'shield' },
+                ],
+            };
+
+            const roleLabels = { admin: 'مدير النظام', generator: 'مالك المولد', subscriber: 'مشترك', organization: 'مؤسسة إنسانية', municipality: 'مشرف البلدية' };
+
+            return (
+                <aside className={`fixed top-0 right-0 h-full bg-white border-l border-slate-200 z-40 transition-all duration-300 ${collapsed ? 'w-20' : 'w-72'} hidden lg:block`}>
+                    <div className="h-full flex flex-col">
+                        <div className={`p-6 border-b border-slate-100 flex items-center gap-3 ${collapsed ? 'justify-center' : ''}`}>
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white flex-shrink-0"><Icon name="zap" className="w-6 h-6" /></div>
+                            {!collapsed && <div><h1 className="font-bold text-slate-800 text-sm">منصة الطاقة</h1><p className="text-xs text-slate-500">{roleLabels[role]}</p></div>}
+                        </div>
+                        <nav className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-1">
+                            {menus[role].map(item => (
+                                <button key={item.id} onClick={() => setActiveTab(item.id)}
+                                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === item.id ? 'bg-gradient-to-l from-sky-50 to-emerald-50 text-sky-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50'} ${collapsed ? 'justify-center' : ''}`}>
+                                    <Icon name={item.icon} className="w-5 h-5 flex-shrink-0" />
+                                    {!collapsed && <span>{item.label}</span>}
+                                </button>
+                            ))}
+                        </nav>
+                        <div className="p-4 border-t border-slate-100">
+                            <button onClick={() => setCollapsed(!collapsed)} className="w-full flex items-center justify-center gap-2 p-3 rounded-xl text-slate-500 hover:bg-slate-50 transition-all">
+                                <Icon name={collapsed ? "chevronRight" : "chevronLeft"} className="w-5 h-5" />
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+            );
+        };
+
+        const DashboardTopbar = ({ title, role, onLogout, onMenuToggle }) => {
+            const roleLabels = { admin: 'مدير النظام', generator: 'مالك المولد', subscriber: 'مشترك', organization: 'مؤسسة إنسانية', municipality: 'مشرف البلدية' };
+            return (
+                <header className="sticky top-0 z-30 glass border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+                    <div className="flex items-center gap-4">
+                        <button onClick={onMenuToggle} className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"><Icon name="menu" className="w-6 h-6" /></button>
+                        <div>
+                            <h2 className="text-xl font-bold text-slate-800">{title}</h2>
+                            <p className="text-xs text-slate-500">مرحباً بك، {roleLabels[role]}</p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <div className="hidden md:flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200">
+                            <Icon name="search" className="w-4 h-4 text-slate-400" />
+                            <input type="text" placeholder="بحث..." className="bg-transparent text-sm outline-none w-48 text-right" />
+                        </div>
+                        <button className="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                            <Icon name="bell" className="w-5 h-5" />
+                            <span className="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full"></span>
+                        </button>
+                        <div className="flex items-center gap-3 pr-4 border-r border-slate-200">
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white font-bold text-sm">م</div>
+                            <div className="hidden md:block">
+                                <p className="text-sm font-bold text-slate-800">محمد أحمد</p>
+                                <p className="text-xs text-slate-500">{roleLabels[role]}</p>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+            );
+        };
+
+        // --- DASHBOARD CONTENT COMPONENTS ---
+        const AdminOverview = () => (
+            <div className="space-y-6 animate-fade-in">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <StatCard title="إجمالي المولدات" value="1,250" change="12" icon="zap" color="sky" />
+                    <StatCard title="المشتركون النشطون" value="85,420" change="8.5" icon="users" color="emerald" />
+                    <StatCard title="الحالات الإنسانية" value="12,450" change="15" icon="heart" color="sky" trend="up" />
+                    <StatCard title="صحة النظام" value="98.5" change="2.1" icon="shield" color="emerald" suffix="%" />
+                </div>
+                <div className="grid lg:grid-cols-3 gap-6">
+                    <Card title="استهلاك الطاقة - آخر 7 أيام" className="lg:col-span-2">
+                        <BarChart data={[{value:65},{value:78},{value:90},{value:81},{value:56},{value:55},{value:40}]} color="#0ea5e9" height={250} />
+                        <div className="flex justify-between text-xs text-slate-500 mt-2 px-2">{['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'].map(d => <span key={d}>{d}</span>)}</div>
+                    </Card>
+                    <Card title="توزيع المحافظات">
+                        <div className="flex justify-center"><DonutChart data={[{value:35,color:'#0ea5e9'},{value:25,color:'#10b981'},{value:20,color:'#f59e0b'},{value:12,color:'#8b5cf6'},{value:8,color:'#ef4444'}]} size={180} /></div>
+                        <div className="space-y-2 mt-4">
+                            {[{name:'غزة',val:35,color:'sky'},{name:'شمال غزة',val:25,color:'emerald'},{name:'خان يونس',val:20,color:'amber'}].map(r => (
+                                <div key={r.name} className="flex items-center gap-2 text-sm">
+                                    <span className={`w-3 h-3 rounded-full bg-${r.color}-500`}></span>
+                                    <span className="flex-1 text-slate-600">{r.name}</span>
+                                    <span className="font-bold text-slate-800">{r.val}%</span>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+                </div>
+                <div className="grid lg:grid-cols-2 gap-6">
+                    <Card title="مركز الخرائط - التغطية المباشرة"><div className="h-80"><GazaMap activeRegion="gaza" onRegionClick={() => {}} /></div></Card>
+                    <Card title="تنبيهات الذكاء الاصطناعي">
+                        <div className="space-y-4">
+                            {[
+                                { title: 'خطر عالي: مولد الشمال - الوحدة 3', desc: 'احتمال عطل خلال 24 ساعة بناءً على ارتفاع درجة الحرارة', level: 'critical', time: 'منذ 5 دقائق' },
+                                { title: 'تحذير: حمل زائد في خان يونس', desc: 'الاستهلاك تجاوز 85% من السعة المتاحة', level: 'warning', time: 'منذ 15 دقيقة' },
+                                { title: 'اقتراح: إعادة توزيع الأحمال', desc: 'يُوصى بنقل 15% من الحمل إلى مولد دير البلح', level: 'info', time: 'منذ 30 دقيقة' },
+                            ].map((alert, i) => (
+                                <div key={i} className={`p-4 rounded-xl border-r-4 ${alert.level === 'critical' ? 'bg-rose-50 border-rose-500' : alert.level === 'warning' ? 'bg-amber-50 border-amber-500' : 'bg-sky-50 border-sky-500'}`}>
+                                    <div className="flex justify-between items-start mb-1">
+                                        <h4 className="font-bold text-slate-800 text-sm">{alert.title}</h4>
+                                        <span className="text-xs text-slate-500">{alert.time}</span>
+                                    </div>
+                                    <p className="text-xs text-slate-600">{alert.desc}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+                </div>
+            </div>
+        );
+
+        const GeneratorOverview = () => (
+            <div className="space-y-6 animate-fade-in">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <StatCard title="إجمالي الإيرادات" value="45,230" change="18" icon="dollar" color="emerald" suffix="₪" />
+                    <StatCard title="المشتركون النشطون" value="1,240" change="5" icon="users" color="sky" />
+                    <StatCard title="ساعات التشغيل" value="342" change="2" icon="clock" color="navy" suffix="ساعة" trend="up" />
+                    <StatCard title="كفاءة المولد" value="94" change="1.5" icon="activity" color="emerald" suffix="%" />
+                </div>
+                <div className="grid lg:grid-cols-3 gap-6">
+                    <Card title="الإيرادات الشهرية" className="lg:col-span-2"><LineChart data={[{value:20},{value:35},{value:28},{value:45},{value:52},{value:48},{value:60},{value:55},{value:70},{value:65},{value:80},{value:75}]} color="#10b981" height={250} /></Card>
+                    <Card title="مؤشرات الأداء">
+                        <div className="space-y-6">
+                            <GaugeChart value={94} label="كفاءة المولد" color="#10b981" />
+                            <GaugeChart value={78} label="نسبة التحميل" color="#0ea5e9" />
+                            <GaugeChart value={12} label="مخاطر العطل" color="#f59e0b" />
+                        </div>
+                    </Card>
+                </div>
+                <div className="grid lg:grid-cols-2 gap-6">
+                    <Card title="آخر المشتركين">
+                        <div className="space-y-3">
+                            {[
+                                { name: 'أحمد محمود', area: 'الشيخ رضوان', consumption: '120 kWh', status: 'نشط' },
+                                { name: 'فاطمة حسن', area: 'الرمال', consumption: '85 kWh', status: 'نشط' },
+                                { name: 'خالد عبدالله', area: 'تل الهوى', consumption: '150 kWh', status: 'متأخر' },
+                            ].map((sub, i) => (
+                                <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-all">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-emerald-400 flex items-center justify-center text-white font-bold text-sm">{sub.name[0]}</div>
+                                        <div><p className="font-bold text-slate-800 text-sm">{sub.name}</p><p className="text-xs text-slate-500">{sub.area}</p></div>
+                                    </div>
+                                    <div className="text-left"><p className="font-bold text-slate-800 text-sm">{sub.consumption}</p><Badge color={sub.status === 'نشط' ? 'emerald' : 'amber'}>{sub.status}</Badge></div>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+                    <Card title="التنبؤ بالأعطال - AI">
+                        <div className="space-y-4">
+                            {[
+                                { component: 'نظام التبريد', risk: 85, action: 'فحص فوري مطلوب' },
+                                { component: 'فلتر الزيت', risk: 45, action: 'صيانة خلال أسبوع' },
+                                { component: 'البطاريات', risk: 20, action: 'مراقبة عادية' },
+                            ].map((item, i) => (
+                                <div key={i} className="p-4 rounded-xl border border-slate-100">
+                                    <div className="flex justify-between items-center mb-2">
+                                        <span className="font-bold text-slate-800">{item.component}</span>
+                                        <span className={`text-xs font-bold px-2 py-1 rounded-full ${item.risk > 70 ? 'bg-rose-50 text-rose-600' : item.risk > 40 ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'}`}>{item.risk}% خطر</span>
+                                    </div>
+                                    <ProgressBar value={item.risk} color={item.risk > 70 ? 'rose' : item.risk > 40 ? 'amber' : 'emerald'} />
+                                    <p className="text-xs text-slate-500 mt-2">التوصية: {item.action}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+                </div>
+            </div>
+        );
+
+        const SubscriberOverview = () => (
+            <div className="space-y-6 animate-fade-in">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <StatCard title="رصيدك الحالي" value="120" change="5" icon="dollar" color="emerald" trend="down" suffix="₪" />
+                    <StatCard title="استهلاك هذا الشهر" value="145" change="8" icon="activity" color="sky" suffix="kWh" />
+                    <StatCard title="الفاتورة القادمة" value="87" change="3" icon="file" color="navy" suffix="₪" />
+                    <div className="glass-card rounded-2xl p-6 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200">
+                        <div className="flex justify-between items-start mb-4">
+                            <div className="p-3 rounded-xl bg-amber-200 text-amber-700"><Icon name="award" className="w-6 h-6" /></div>
+                            <Badge color="amber">ذهبي</Badge>
+                        </div>
+                        <h4 className="text-slate-600 text-sm mb-1">برنامج الولاء</h4>
+                        <p className="text-2xl font-bold text-amber-800">المستوى الذهبي</p>
+                        <p className="text-xs text-amber-600 mt-2">خصم 15% على الفاتورة القادمة</p>
+                    </div>
+                </div>
+                <div className="grid lg:grid-cols-3 gap-6">
+                    <Card title="تحليل الاستهلاك - آخر 30 يوم" className="lg:col-span-2"><LineChart data={[{value:3},{value:5},{value:4},{value:7},{value:6},{value:8},{value:5},{value:9},{value:7},{value:6},{value:8},{value:10},{value:7},{value:5},{value:8}]} color="#0ea5e9" height={250} /></Card>
+                    <Card title="توقعات الذكاء الاصطناعي">
+                        <div className="space-y-4">
+                            <div className="p-4 rounded-xl bg-sky-50 border border-sky-100"><p className="text-xs text-sky-600 mb-1">الاستهلاك المتوقع الشهر القادم</p><p className="text-2xl font-bold text-sky-800">162 kWh</p><p className="text-xs text-sky-600 mt-1">↑ 12% عن الشهر الحالي</p></div>
+                            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-100"><p className="text-xs text-emerald-600 mb-1">فرص التوفير</p><p className="text-2xl font-bold text-emerald-800">23 ₪</p><p className="text-xs text-emerald-600 mt-1">بتعديل أوقات الاستخدام</p></div>
+                        </div>
+                    </Card>
+                </div>
+                <div className="grid lg:grid-cols-2 gap-6">
+                    <Card title="الفواتير الأخيرة" action={<Button variant="ghost" icon="file">عرض الكل</Button>}>
+                        <div className="space-y-3">
+                            {[
+                                { month: 'يونيو 2026', amount: '87 ₪', status: 'غير مدفوعة', due: '15 يونيو' },
+                                { month: 'مايو 2026', amount: '92 ₪', status: 'مدفوعة', due: '15 مايو' },
+                                { month: 'أبريل 2026', amount: '78 ₪', status: 'مدفوعة', due: '15 أبريل' },
+                            ].map((bill, i) => (
+                                <div key={i} className="flex items-center justify-between p-4 rounded-xl bg-slate-50 hover:bg-slate-100 transition-all">
+                                    <div className="flex items-center gap-3">
+                                        <div className={`p-2 rounded-lg ${bill.status === 'مدفوعة' ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'}`}><Icon name={bill.status === 'مدفوعة' ? 'check' : 'clock'} className="w-5 h-5" /></div>
+                                        <div><p className="font-bold text-slate-800 text-sm">{bill.month}</p><p className="text-xs text-slate-500">استحقاق: {bill.due}</p></div>
+                                    </div>
+                                    <div className="text-left"><p className="font-bold text-slate-800">{bill.amount}</p><Badge color={bill.status === 'مدفوعة' ? 'emerald' : 'rose'}>{bill.status}</Badge></div>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+                    <Card title="إجراءات سريعة">
+                        <div className="grid grid-cols-2 gap-4">
+                            {[{label:'دفع الفاتورة',icon:'dollar',color:'emerald'},{label:'إبلاغ عن عطل',icon:'alert',color:'rose'},{label:'تتبع الطلب',icon:'activity',color:'sky'},{label:'الدعم الفني',icon:'help',color:'navy'}].map((action, i) => (
+                                <button key={i} className={`p-6 rounded-2xl bg-${action.color}-50 hover:bg-${action.color}-100 transition-all text-center group`}>
+                                    <div className={`inline-flex p-3 rounded-xl bg-${action.color}-100 text-${action.color}-600 mb-3 group-hover:scale-110 transition-transform`}><Icon name={action.icon} className="w-6 h-6" /></div>
+                                    <p className="font-bold text-slate-800 text-sm">{action.label}</p>
+                                </button>
+                            ))}
+                        </div>
+                    </Card>
+                </div>
+            </div>
+        );
+
+        const OrgOverview = () => (
+            <div className="space-y-6 animate-fade-in">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <StatCard title="الأسر المدعومة" value="450" change="12" icon="users" color="sky" />
+                    <StatCard title="إجمالي التبرعات" value="125,000" change="25" icon="dollar" color="emerald" suffix="₪" />
+                    <StatCard title="طلبات قيد المراجعة" value="38" change="5" icon="heart" color="amber" />
+                    <StatCard title="مؤشر الأثر" value="94" change="3" icon="pieChart" color="sky" suffix="%" />
+                </div>
+                <div className="grid lg:grid-cols-3 gap-6">
+                    <Card title="توزيع الدعم حسب المحافظة" className="lg:col-span-2">
+                        <BarChart data={[{value:120},{value:95},{value:85},{value:70},{value:55}]} color="#0ea5e9" height={250} />
+                        <div className="flex justify-between text-xs text-slate-500 mt-2 px-2">{['غزة','شمال غزة','خان يونس','دير البلح','رفح'].map(d => <span key={d}>{d}</span>)}</div>
+                    </Card>
+                    <Card title="حالة التبرعات">
+                        <div className="flex justify-center"><DonutChart data={[{value:65,color:'#10b981',label:'مستلمة'},{value:25,color:'#0ea5e9',label:'قيد التوزيع'},{value:10,color:'#f59e0b',label:'معلقة'}]} size={180} /></div>
+                        <div className="space-y-2 mt-4">
+                            <div className="flex items-center justify-between text-sm"><span className="text-slate-600">مستلمة</span><span className="font-bold">65%</span></div>
+                            <div className="flex items-center justify-between text-sm"><span className="text-slate-600">قيد التوزيع</span><span className="font-bold">25%</span></div>
+                            <div className="flex items-center justify-between text-sm"><span className="text-slate-600">معلقة</span><span className="font-bold">10%</span></div>
+                        </div>
+                    </Card>
+                </div>
+                <Card title="الأسر ذات الأولوية القصوى">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                            <thead><tr className="border-b border-slate-100">
+                                <th className="text-right py-3 px-4 text-slate-500 font-medium">الأسرة</th>
+                                <th className="text-right py-3 px-4 text-slate-500 font-medium">المحافظة</th>
+                                <th className="text-right py-3 px-4 text-slate-500 font-medium">حالة الاحتياج</th>
+                                <th className="text-right py-3 px-4 text-slate-500 font-medium">درجة الأولوية</th>
+                                <th className="text-right py-3 px-4 text-slate-500 font-medium">الإجراء</th>
+                            </tr></thead>
+                            <tbody>
+                                {[
+                                    { name: 'عائلة أبو حمدان', area: 'خان يونس', condition: 'حرجة - أجهزة طبية', score: 98 },
+                                    { name: 'عائلة المصري', area: 'غزة', condition: 'شديدة - إعاقة', score: 92 },
+                                    { name: 'عائلة الشوا', area: 'رفح', condition: 'شديدة - أطفال', score: 88 },
+                                ].map((family, i) => (
+                                    <tr key={i} className="border-b border-slate-50 hover:bg-slate-50">
+                                        <td className="py-4 px-4 font-bold text-slate-800">{family.name}</td>
+                                        <td className="py-4 px-4 text-slate-600">{family.area}</td>
+                                        <td className="py-4 px-4 text-slate-600">{family.condition}</td>
+                                        <td className="py-4 px-4">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-16 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-rose-500 rounded-full" style={{width: `${family.score}%`}}></div></div>
+                                                <span className="font-bold text-rose-600">{family.score}</span>
+                                            </div>
+                                        </td>
+                                        <td className="py-4 px-4"><Button variant="primary" className="!py-1.5 !px-3 !text-xs">كفالة</Button></td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </Card>
+            </div>
+        );
+
+        const MunicipalityOverview = () => (
+            <div className="space-y-6 animate-fade-in">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <StatCard title="المولدات تحت المراقبة" value="342" change="4" icon="zap" color="sky" />
+                    <StatCard title="مناطق التغطية" value="28" change="2" icon="map" color="emerald" />
+                    <StatCard title="انقطاعات نشطة" value="3" change="15" icon="alert" color="rose" trend="down" />
+                    <StatCard title="الطلب الحالي" value="4.2" change="8" icon="activity" color="navy" suffix="MW" />
+                </div>
+                <div className="grid lg:grid-cols-3 gap-6">
+                    <Card title="خريطة التغطية المباشرة" className="lg:col-span-2"><div className="h-96"><GazaMap activeRegion="khan" onRegionClick={() => {}} showGenerators={true} showHumanitarian={true} /></div></Card>
+                    <Card title="حالة المولدات">
+                        <div className="space-y-4">
+                            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-100"><div className="flex justify-between items-center mb-2"><span className="font-bold text-emerald-800">نشطة</span><span className="text-2xl font-bold text-emerald-600">285</span></div><ProgressBar value={83} color="emerald" /></div>
+                            <div className="p-4 rounded-xl bg-amber-50 border border-amber-100"><div className="flex justify-between items-center mb-2"><span className="font-bold text-amber-800">صيانة</span><span className="text-2xl font-bold text-amber-600">42</span></div><ProgressBar value={12} color="amber" /></div>
+                            <div className="p-4 rounded-xl bg-rose-50 border border-rose-100"><div className="flex justify-between items-center mb-2"><span className="font-bold text-rose-800">متوقفة</span><span className="text-2xl font-bold text-rose-600">15</span></div><ProgressBar value={5} color="rose" /></div>
+                        </div>
+                    </Card>
+                </div>
+                <div className="grid lg:grid-cols-2 gap-6">
+                    <Card title="تحليل الطلب على الطاقة - 24 ساعة">
+                        <LineChart data={[{value:40},{value:35},{value:30},{value:28},{value:32},{value:45},{value:65},{value:85},{value:95},{value:88},{value:75},{value:60},{value:70},{value:80},{value:90},{value:85},{value:78},{value:70},{value:65},{value:55},{value:50},{value:48},{value:45},{value:42}]} color="#0ea5e9" height={250} />
+                        <div className="flex justify-between text-xs text-slate-500 mt-2 px-2">{['00','02','04','06','08','10','12','14','16','18','20','22'].map(d => <span key={d}>{d}:00</span>)}</div>
+                    </Card>
+                    <Card title="مركز الطوارئ - آخر البلاغات">
+                        <div className="space-y-3">
+                            {[
+                                { title: 'انقطاع كامل - منطقة السلام', time: 'منذ 10 دقائق', status: 'critical' },
+                                { title: 'انخفاض جهد - شارع عمر المختار', time: 'منذ 25 دقيقة', status: 'warning' },
+                                { title: 'عطل في مولد رقم 45', time: 'منذ ساعة', status: 'warning' },
+                            ].map((alert, i) => (
+                                <div key={i} className={`p-4 rounded-xl border-r-4 ${alert.status === 'critical' ? 'bg-rose-50 border-rose-500' : 'bg-amber-50 border-amber-500'}`}>
+                                    <div className="flex justify-between items-start">
+                                        <div><h4 className="font-bold text-slate-800 text-sm">{alert.title}</h4><p className="text-xs text-slate-500 mt-1">{alert.time}</p></div>
+                                        <Button variant="ghost" className="!py-1 !px-2 !text-xs">عرض</Button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+                </div>
+            </div>
+        );
+
+        // --- COMPREHENSIVE TAB CONTENT RENDERER ---
+        const renderTabContent = (role, tab) => {
+            // ADMIN TABS
+            if (role === 'admin') {
+                if (tab === 'overview') return <AdminOverview />;
+                if (tab === 'users') return <Card title="إدارة مستخدمي النظام" action={<Button variant="primary" icon="plus">إضافة مستخدم</Button>}><DataTable columns={[{header:'الاسم الكامل',accessor:'name'},{header:'نوع الحساب',accessor:'role'},{header:'المنطقة',accessor:'region'},{header:'حالة الحساب',render:r=><Badge color={r.status==='نشط'?'emerald':'rose'}>{r.status}</Badge>},{header:'إجراءات',render:()=><div className="flex gap-2"><Button variant="ghost" className="!p-1"><Icon name="edit" className="w-4 h-4"/></Button><Button variant="ghost" className="!p-1 text-rose-500"><Icon name="trash" className="w-4 h-4"/></Button></div>}]} data={[{name:'أحمد محمود العبد',role:'مالك مولد',region:'الرمال، غزة',status:'نشط'},{name:'سارة علي حسن',role:'مشترك',region:'تل الهوى، غزة',status:'نشط'},{name:'مؤسسة الإغاثة الدولية',role:'مؤسسة إنسانية',region:'مدينة غزة',status:'معلق'},{name:'مهندس سامر خالد',role:'مشرف بلدية',region:'خان يونس',status:'نشط'}]} /></Card>;
+                if (tab === 'generators') return <Card title="سجل المولدات الكهربائية" action={<Button variant="primary" icon="plus">تسجيل مولد</Button>}><DataTable columns={[{header:'اسم المولد',accessor:'name'},{header:'الرقم التسلسلي',accessor:'id'},{header:'الموقع الجغرافي',accessor:'location'},{header:'السعة القصوى',accessor:'capacity'},{header:'حالة التشغيل',render:r=><Badge color={r.status==='نشط'?'emerald':'amber'}>{r.status}</Badge>}]} data={[{name:'مولد الرمال المركزي',id:'GEN-001',location:'حي الرمال، غزة',capacity:'500 كيلو واط',status:'نشط'},{name:'مولد جباليا الشمالي',id:'GEN-042',location:'جباليا، شمال غزة',capacity:'750 كيلو واط',status:'صيانة'},{name:'مولد خان يونس الرئيسي',id:'GEN-089',location:'خان يونس',capacity:'1000 كيلو واط',status:'نشط'}]} /></Card>;
+                if (tab === 'organizations') return <Card title="المؤسسات الشريكة"><DataTable columns={[{header:'اسم المؤسسة',accessor:'name'},{header:'نوع المؤسسة',accessor:'type'},{header:'الأسر المدعومة',accessor:'families'},{header:'الميزانية المرصودة',accessor:'budget'},{header:'حالة الشراكة',render:r=><Badge color="emerald">{r.status}</Badge>}]} data={[{name:'مؤسسة الإغاثة الدولية',type:'دولية',families:'1,200',budget:'450,000 ₪',status:'نشط'},{name:'جمعية الخير المحلية',type:'محلية',families:'450',budget:'120,000 ₪',status:'نشط'},{name:'صندوق الأمل',type:'حكومي',families:'2,100',budget:'680,000 ₪',status:'نشط'}]} /></Card>;
+                if (tab === 'support') return <Card title="طلبات الدعم الإنساني"><DataTable columns={[{header:'رقم الطلب',accessor:'id'},{header:'اسم الأسرة',accessor:'family'},{header:'درجة الاحتياج',render:r=><Badge color={r.score>80?'rose':'amber'}>{r.score}/100</Badge>},{header:'حالة الطلب',render:r=><Badge color={r.status==='مقبول'?'emerald':'amber'}>{r.status}</Badge>},{header:'إجراءات',render:()=><Button variant="outline" className="!py-1 !px-3 !text-xs">مراجعة</Button>}]} data={[{id:'#REQ-992',family:'عائلة الغصين',score:92,status:'مقبول'},{id:'#REQ-995',family:'عائلة أبو حمدان',score:88,status:'قيد المراجعة'},{id:'#REQ-998',family:'عائلة المصري',score:95,status:'مقبول'}]} /></Card>;
+                if (tab === 'analytics') return <div className="space-y-6"><Card title="تحليلات الإيرادات الوطنية"><LineChart data={[{value:40},{value:55},{value:45},{value:70},{value:85},{value:75},{value:90}]} color="#10b981" height={300} /></Card><div className="grid md:grid-cols-2 gap-6"><Card title="نمو المشتركين الجدد"><BarChart data={[{value:20},{value:35},{value:30},{value:50},{value:65}]} color="#0ea5e9" height={200} /></Card><Card title="توزيع طرق الدفع"><DonutChart data={[{value:60,color:'#10b981'},{value:25,color:'#0ea5e9'},{value:15,color:'#f59e0b'}]} size={180} /></Card></div></div>;
+                if (tab === 'ai') return <Card title="مراقبة نماذج الذكاء الاصطناعي"><div className="grid md:grid-cols-3 gap-4 mb-6">{[{n:'نموذج التنبؤ بالأعطال',acc:'94.2%'},{n:'نموذج توقع الاستهلاك',acc:'91.5%'},{n:'نموذج تصنيف الشكاوى',acc:'88.9%'}].map((m,i)=><div key={i} className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center"><p className="text-sm text-slate-500 mb-1">{m.n}</p><p className="text-2xl font-bold text-emerald-600">{m.acc}</p></div>)}</div><DataTable columns={[{header:'الهدف',accessor:'target'},{header:'نوع التنبؤ',accessor:'type'},{header:'نسبة الثقة',render:r=><span className="font-bold text-sky-600">{r.confidence}%</span>},{header:'التوصية الذكية',accessor:'action'}]} data={[{target:'مولد الشمال 3',type:'عطل ميكانيكي',confidence:87,action:'فحص نظام التبريد فوراً'},{target:'شبكة الرمال',type:'ذروة حمل متوقعة',confidence:92,action:'تفعيل المولد الاحتياطي'}]} /></Card>;
+                if (tab === 'notifications') return <Card title="مركز الإشعارات النظامية"><div className="space-y-3">{[{title:'تنبيه أمني: محاولة دخول غير مصرح بها',time:'منذ 5 دقائق',read:false},{title:'تم إضافة مولد جديد بنجاح للنظام',time:'منذ ساعة',read:true},{title:'تحديث نظام الفوترة للإصدار 2.4',time:'منذ 3 ساعات',read:true}].map((n,i)=><div key={i} className={`p-4 rounded-xl border-r-4 flex justify-between items-center ${n.read?'bg-slate-50 border-slate-300':'bg-sky-50 border-sky-500'}`}><div><h4 className={`font-bold text-sm ${n.read?'text-slate-600':'text-slate-800'}`}>{n.title}</h4><p className="text-xs text-slate-500 mt-1">{n.time}</p></div>{!n.read && <span className="w-2 h-2 rounded-full bg-sky-500"></span>}</div>)}</div></Card>;
+                if (tab === 'gis') return <Card title="مركز الخرائط الجغرافية (GIS)" className="h-[600px]"><GazaMap activeRegion="gaza" onRegionClick={()=>{}} /></Card>;
+                if (tab === 'audit') return <Card title="سجلات التدقيق الأمنية"><DataTable columns={[{header:'اسم المستخدم',accessor:'user'},{header:'الإجراء المنفذ',accessor:'action'},{header:'الطابع الزمني',accessor:'date'},{header:'عنوان الشبكة (IP)',accessor:'ip'}]} data={[{user:'admin@sys.ps',action:'تعديل صلاحيات مشرف بلدية',date:'2026-06-11 14:30',ip:'192.168.1.45'},{user:'gen_001@sys.ps',action:'إصدار دفعة فواتير شهرية',date:'2026-06-11 12:15',ip:'192.168.1.88'},{user:'org_relief@sys.ps',action:'اعتماد طلب دعم إنساني #REQ-992',date:'2026-06-11 09:00',ip:'192.168.1.102'}]} /></Card>;
+                if (tab === 'settings') return <Card title="إعدادات النظام العامة"><div className="space-y-6 max-w-2xl"><div className="flex items-center justify-between p-4 rounded-xl bg-slate-50"><div><h4 className="font-bold text-slate-800">وضع الصيانة العام</h4><p className="text-sm text-slate-500">إيقاف جميع عمليات الفوترة مؤقتاً</p></div><div className="w-12 h-6 bg-slate-300 rounded-full relative cursor-pointer"><div className="w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5 shadow-sm"></div></div></div><div className="flex items-center justify-between p-4 rounded-xl bg-slate-50"><div><h4 className="font-bold text-slate-800">إشعارات الذكاء الاصطناعي</h4><p className="text-sm text-slate-500">إرسال تنبيهات فورية عند اكتشاف خطر</p></div><div className="w-12 h-6 bg-emerald-500 rounded-full relative cursor-pointer"><div className="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 shadow-sm"></div></div></div><Button variant="primary" className="w-full">حفظ الإعدادات</Button></div></Card>;
+            }
+
+            // GENERATOR TABS
+            if (role === 'generator') {
+                if (tab === 'overview') return <GeneratorOverview />;
+                if (tab === 'subscribers') return <Card title="قاعدة بيانات المشتركين" action={<Button variant="primary" icon="plus">تسجيل مشترك جديد</Button>}><DataTable columns={[{header:'اسم المشترك',accessor:'name'},{header:'رقم العداد',accessor:'id'},{header:'المنطقة',accessor:'area'},{header:'متوسط الاستهلاك',accessor:'consumption'},{header:'حالة الحساب',render:r=><Badge color={r.status==='نشط'?'emerald':'rose'}>{r.status}</Badge>}]} data={[{name:'خالد محمود',id:'SUB-8842',area:'تل الهوى',consumption:'145 كيلو واط',status:'نشط'},{name:'نور الدين علي',id:'SUB-8843',area:'الشيخ رضوان',consumption:'92 كيلو واط',status:'نشط'},{name:'فاطمة حسن',id:'SUB-8845',area:'الرمال',consumption:'110 كيلو واط',status:'متأخر'}]} /></Card>;
+                if (tab === 'billing') return <Card title="نظام الفوترة الإلكترونية" action={<Button variant="primary" icon="file">إنشاء دفعة فواتير</Button>}><DataTable columns={[{header:'رقم الفاتورة',accessor:'id'},{header:'اسم المشترك',accessor:'subscriber'},{header:'القيمة المستحقة',accessor:'amount'},{header:'تاريخ الإصدار',accessor:'date'},{header:'حالة السداد',render:r=><Badge color={r.status==='مدفوعة'?'emerald':r.status==='غير مدفوعة'?'amber':'rose'}>{r.status}</Badge>}]} data={[{id:'INV-2024-06-001',subscriber:'خالد محمود',amount:'87 ₪',date:'2026-06-01',status:'غير مدفوعة'},{id:'INV-2024-06-002',subscriber:'نور الدين علي',amount:'55 ₪',date:'2026-06-01',status:'مدفوعة'},{id:'INV-2024-05-088',subscriber:'فاطمة حسن',amount:'66 ₪',date:'2026-05-01',status:'متأخرة'}]} /></Card>;
+                if (tab === 'payments') return <Card title="سجل المدفوعات الواردة"><DataTable columns={[{header:'رقم العملية',accessor:'id'},{header:'اسم المشترك',accessor:'subscriber'},{header:'المبلغ المدفوع',accessor:'amount'},{header:'طريقة الدفع',accessor:'method'},{header:'تاريخ الدفع',accessor:'date'}]} data={[{id:'TRX-9982',subscriber:'نور الدين علي',amount:'55 ₪',method:'محفظة إلكترونية',date:'2026-06-02'},{id:'TRX-9811',subscriber:'أحمد سعيد',amount:'120 ₪',method:'نقدي عبر الوكيل',date:'2026-05-28'}]} /></Card>;
+                if (tab === 'debts') return <Card title="الديون المستحقة والمتأخرة" className="border-rose-100"><DataTable columns={[{header:'اسم المشترك',accessor:'name'},{header:'المبلغ المتأخر',accessor:'debt'},{header:'أيام التأخير',accessor:'days'},{header:'إجراء',render:()=><Button variant="outline" className="!py-1.5 !px-3 !text-xs">إرسال تذكير</Button>}]} data={[{name:'فاطمة حسن',debt:'132 ₪',days:'45'},{name:'محمود سعيد',debt:'66 ₪',days:'20'}]} /></Card>;
+                if (tab === 'load') return <Card title="مراقبة الأحمال في الوقت الفعلي"><div className="grid md:grid-cols-2 gap-6"><div><LineChart data={[{value:40},{value:55},{value:70},{value:85},{value:90},{value:80},{value:65}]} color="#0ea5e9" height={250} /></div><div className="space-y-4"><div className="p-4 rounded-xl bg-sky-50 border border-sky-100"><p className="text-sm text-sky-600">السعة القصوى للمولد</p><p className="text-2xl font-bold text-sky-800">500 كيلو واط</p></div><div className="p-4 rounded-xl bg-emerald-50 border border-emerald-100"><p className="text-sm text-emerald-600">الحمل الحالي الفعلي</p><p className="text-2xl font-bold text-emerald-800">385 كيلو واط (77%)</p></div></div></div></Card>;
+                if (tab === 'faults') return <Card title="مركز التنبؤ بالأعطال بالذكاء الاصطناعي" action={<Badge color="sky">نموذج AI v2.4 نشط</Badge>}><div className="space-y-4">{[{component:'نظام التبريد الرئيسي',risk:85,action:'فحص فوري مطلوب، ارتفاع حرارة غير طبيعي',confidence:'94%'},{component:'فلتر الزيت الثانوي',risk:42,action:'استبدال وقائي خلال 14 يوم',confidence:'88%'},{component:'منظومة البطاريات',risk:15,action:'مراقبة عادية، الأداء مستقر',confidence:'97%'}].map((item,i)=><div key={i} className="p-5 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:shadow-md transition-all"><div className="flex justify-between items-center mb-3"><span className="font-bold text-slate-800 text-lg">{item.component}</span><span className={`text-xs font-bold px-3 py-1.5 rounded-full ${item.risk>70?'bg-rose-50 text-rose-600':item.risk>40?'bg-amber-50 text-amber-600':'bg-emerald-50 text-emerald-600'}`}>مستوى الخطر: {item.risk}%</span></div><div className="h-3 bg-slate-200 rounded-full overflow-hidden mb-3"><div className={`h-full rounded-full transition-all duration-1000 ${item.risk>70?'bg-rose-500':item.risk>40?'bg-amber-500':'bg-emerald-500'}`} style={{width:`${item.risk}%`}}></div></div><div className="flex justify-between items-center text-sm"><span className="text-slate-600">التوصية الذكية: <span className="font-bold text-slate-800">{item.action}</span></span><span className="text-sky-600 font-bold">دقة النموذج: {item.confidence}</span></div></div>)}</div></Card>;
+                if (tab === 'maintenance') return <Card title="جدول الصيانة الدورية" action={<Button variant="primary" icon="plus">جدولة مهمة جديدة</Button>}><DataTable columns={[{header:'مهمة الصيانة',accessor:'task'},{header:'المولد المستهدف',accessor:'gen'},{header:'تاريخ الاستحقاق',accessor:'date'},{header:'حالة التنفيذ',render:r=><Badge color={r.status==='مكتمل'?'emerald':'amber'}>{r.status}</Badge>}]} data={[{task:'تغيير الزيت والفلاتر',gen:'مولد الشمال 1',date:'2026-06-15',status:'مجدول'},{task:'فحص مستوى البطاريات',gen:'مولد الشمال 1',date:'2026-06-01',status:'مكتمل'}]} /></Card>;
+                if (tab === 'offers') return <Card title="العروض والخصومات النشطة" action={<Button variant="primary" icon="plus">إنشاء عرض جديد</Button>}><div className="grid md:grid-cols-2 gap-4">{[{title:'خصم الصيف المبكر',desc:'ادفع 3 أشهر مقدماً واحصل على خصم 15% فوري',active:true},{title:'عرض ولاء المشتركين',desc:'مشتركي السنة الثالثة يحصلون على شهر مجاني',active:true}].map((o,i)=><div key={i} className="p-6 rounded-xl bg-gradient-to-br from-sky-50 to-emerald-50 border border-sky-100"><div className="flex justify-between items-start mb-3"><h4 className="font-bold text-slate-800 text-lg">{o.title}</h4><Badge color="emerald">نشط</Badge></div><p className="text-slate-600 mb-4">{o.desc}</p><Button variant="outline" className="w-full">إدارة تفاصيل العرض</Button></div>)}</div></Card>;
+                if (tab === 'ratings') return <Card title="تقييمات وآراء المشتركين"><div className="space-y-4">{[{name:'أحمد م.',rating:5,comment:'خدمة ممتازة وانقطاع قليل جداً مقارنة بالسابق',date:'منذ يومين'},{name:'سارة ع.',rating:4,comment:'الفوترة دقيقة وواضحة، شكراً للفريق',date:'منذ أسبوع'}].map((r,i)=><div key={i} className="p-4 rounded-xl bg-slate-50 border border-slate-100"><div className="flex justify-between items-start mb-2"><div className="flex items-center gap-2"><div className="w-8 h-8 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-sm">{r.name[0]}</div><span className="font-bold text-slate-800">{r.name}</span></div><div className="flex text-amber-400">{[...Array(r.rating)].map((_,j)=><Icon key={j} name="star" className="w-4 h-4 fill-current"/>)}</div></div><p className="text-slate-600 text-sm">{r.comment}</p><p className="text-xs text-slate-400 mt-2">{r.date}</p></div>)}</div></Card>;
+                if (tab === 'reports') return <Card title="التقارير المالية والتشغيلية"><div className="grid md:grid-cols-2 gap-4">{[{title:'التقرير المالي الشهري الشامل',type:'PDF',date:'يونيو 2026'},{title:'سجل الاستهلاك التفصيلي للمشتركين',type:'Excel',date:'يونيو 2026'},{title:'تقرير الصيانة والأعطال الدورية',type:'PDF',date:'مايو 2026'},{title:'قائمة المشتركين الجدد هذا الشهر',type:'Excel',date:'يونيو 2026'}].map((rep,i)=><div key={i} className="flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all"><div className="flex items-center gap-3"><div className="p-2 rounded-lg bg-rose-50 text-rose-500"><Icon name="file" className="w-5 h-5"/></div><div><h4 className="font-bold text-slate-800 text-sm">{rep.title}</h4><p className="text-xs text-slate-500">{rep.date} • {rep.type}</p></div></div><Button variant="ghost" icon="download" className="!p-2"></Button></div>)}</div></Card>;
+                if (tab === 'settings') return <Card title="إعدادات المولد والحساب"><div className="space-y-6 max-w-2xl"><div><label className="block text-sm font-bold text-slate-700 mb-2">اسم المولد التجاري</label><input defaultValue="مولد الشمال الرئيسي" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none"/></div><div><label className="block text-sm font-bold text-slate-700 mb-2">السعة القصوى (كيلو واط)</label><input defaultValue="500" type="number" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none"/></div><div><label className="block text-sm font-bold text-slate-700 mb-2">سعر الكيلو واط الافتراضي (₪)</label><input defaultValue="1.5" type="number" step="0.1" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none"/></div><Button variant="primary" className="w-full">حفظ التغييرات</Button></div></Card>;
+            }
+
+            // SUBSCRIBER TABS
+            if (role === 'subscriber') {
+                if (tab === 'overview') return <SubscriberOverview />;
+                if (tab === 'subscription') return <Card title="تفاصيل الاشتراك الحالي"><div className="grid md:grid-cols-2 gap-8"><div className="space-y-4"><div className="p-4 rounded-xl bg-slate-50 border border-slate-200"><p className="text-sm text-slate-500">اسم المولد المزود</p><p className="text-xl font-bold text-slate-800">مولد الشمال الرئيسي</p></div><div className="p-4 rounded-xl bg-slate-50 border border-slate-200"><p className="text-sm text-slate-500">حالة الاشتراك</p><p className="text-xl font-bold text-emerald-600 flex items-center gap-2"><Icon name="check" className="w-5 h-5"/> نشط</p></div><div className="p-4 rounded-xl bg-slate-50 border border-slate-200"><p className="text-sm text-slate-500">تاريخ بدء الاشتراك</p><p className="text-xl font-bold text-slate-800">01 يناير 2025</p></div></div><div className="p-6 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 text-white flex flex-col justify-center items-center text-center"><Icon name="zap" className="w-12 h-12 mb-4 opacity-80"/><h3 className="text-2xl font-bold mb-2">باقة المنزل الأساسية</h3><p className="opacity-90 mb-6">حتى 200 كيلو واط شهرياً</p><Button variant="secondary" className="w-full">ترقية الباقة</Button></div></div></Card>;
+                if (tab === 'consumption') return <Card title="سجل وتحليل الاستهلاك التفصيلي"><DataTable columns={[{header:'الشهر',accessor:'month'},{header:'الاستهلاك الفعلي (kWh)',accessor:'usage'},{header:'التكلفة الإجمالية (₪)',accessor:'cost'},{header:'مقارنة بالشهر السابق',render:r=><span className={r.trend==='up'?'text-rose-500 font-bold':'text-emerald-500 font-bold'}>{r.trend==='up'?'↑':'↓'} {r.change}%</span>}]} data={[{month:'يونيو 2026',usage:'145',cost:'87',trend:'up',change:'8'},{month:'مايو 2026',usage:'134',cost:'80',trend:'down',change:'5'},{month:'أبريل 2026',usage:'141',cost:'84',trend:'up',change:'2'}]} /></Card>;
+                if (tab === 'bills') return <Card title="الفواتير المستحقة والسابقة" action={<Button variant="primary" icon="dollar">سداد الكل</Button>}><DataTable columns={[{header:'رقم الفاتورة',accessor:'id'},{header:'فترة الاستهلاك',accessor:'period'},{header:'المبلغ الإجمالي',accessor:'amount'},{header:'حالة السداد',render:r=><Badge color={r.status==='مدفوعة'?'emerald':'rose'}>{r.status}</Badge>},{header:'إجراء',render:r=>r.status!=='مدفوعة'?<Button variant="primary" className="!py-1.5 !px-4 !text-xs">دفع إلكتروني</Button>:<Button variant="ghost" icon="download" className="!p-1.5"></Button>}]} data={[{id:'INV-2024-06',period:'يونيو 2026',amount:'87 ₪',status:'غير مدفوعة'},{id:'INV-2024-05',period:'مايو 2026',amount:'80 ₪',status:'مدفوعة'},{id:'INV-2024-04',period:'أبريل 2026',amount:'84 ₪',status:'مدفوعة'}]} /></Card>;
+                if (tab === 'payments') return <Card title="سجل المدفوعات الناجحة"><DataTable columns={[{header:'رقم العملية',accessor:'id'},{header:'تاريخ الدفع',accessor:'date'},{header:'المبلغ المدفوع',accessor:'amount'},{header:'طريقة الدفع',accessor:'method'},{header:'حالة العملية',render:r=><Badge color="emerald">ناجحة</Badge>}]} data={[{id:'TRX-9982',date:'2026-05-15',amount:'80 ₪',method:'محفظة إلكترونية'},{id:'TRX-9811',date:'2026-04-14',amount:'84 ₪',method:'نقدي عبر الوكيل'}]} /></Card>;
+                if (tab === 'notifications') return <Card title="صندوق الإشعارات الشخصية"><div className="space-y-3">{[{title:'فاتورة جديدة متاحة',desc:'فاتورة شهر يونيو 2026 بقيمة 87 ₪ جاهزة للسداد',time:'منذ ساعة',read:false},{title:'عرض ولاء حصري',desc:'احصل على خصم 15% عند دفع 3 أشهر مقدماً باستخدام رمز GOLD15',time:'منذ يومين',read:true},{title:'صيانة مجدولة',desc:'سيتم إيقاف المولد للصيانة الدورية يوم الخميس من 2-4 صباحاً',time:'منذ 3 أيام',read:true}].map((n,i)=><div key={i} className={`p-5 rounded-xl border-r-4 transition-all ${n.read?'bg-slate-50 border-slate-200':'bg-sky-50 border-sky-500 shadow-sm'}`}><div className="flex justify-between items-start"><h4 className={`font-bold text-sm ${n.read?'text-slate-600':'text-slate-800'}`}>{n.title}</h4><span className="text-xs text-slate-400 font-medium">{n.time}</span></div><p className="text-sm text-slate-600 mt-2 leading-relaxed">{n.desc}</p></div>)}</div></Card>;
+                if (tab === 'complaints') return <div className="space-y-6"><Card title="تقديم شكوى أو طلب دعم جديد"><div className="space-y-4"><select className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none"><option>انقطاع التيار الكهربائي</option><option>خطأ في قيمة الفاتورة</option><option>سلوك فني غير لائق</option><option>طلب عداد ذكي جديد</option></select><textarea placeholder="يرجى وصف المشكلة بتفصيل دقيق لمساعدتنا في معالجتها بسرعة..." rows="4" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none"></textarea><Button variant="primary" className="w-full">إرسال الطلب</Button></div></Card><Card title="سجل متابعتي للشكاوى"><DataTable columns={[{header:'رقم التذكرة',accessor:'id'},{header:'موضوع الشكوى',accessor:'subject'},{header:'تاريخ التقديم',accessor:'date'},{header:'حالة المعالجة',render:r=><Badge color={r.status==='مغلقة'?'emerald':'amber'}>{r.status}</Badge>}]} data={[{id:'#TKT-442',subject:'انقطاع مفاجئ للتيار',date:'2026-05-20',status:'مغلقة'},{id:'#TKT-455',subject:'استفسار عن زيادة في الاستهلاك',date:'2026-06-01',status:'قيد المعالجة'}]} /></Card></div>;
+                if (tab === 'faults') return <Card title="تتبع الأعطال المبلغ عنها في منطقتك"><div className="space-y-4">{[{id:'#FLT-881',desc:'انقطاع كامل في الحي بسبب عطل فني',status:'تم الإصلاح',date:'2026-06-05'},{id:'#FLT-890',desc:'انخفاض حاد في الجهد الكهربائي',status:'فني في الطريق',date:'2026-06-10'}].map((f,i)=><div key={i} className="p-4 rounded-xl border border-slate-200 flex justify-between items-center"><div><h4 className="font-bold text-slate-800">{f.id}: {f.desc}</h4><p className="text-xs text-slate-500 mt-1">{f.date}</p></div><Badge color={f.status==='تم الإصلاح'?'emerald':'amber'}>{f.status}</Badge></div>)}</div></Card>;
+                if (tab === 'loyalty') return <Card title="برنامج الولاء والمكافآت"><div className="text-center p-8 bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl border border-amber-200 mb-6"><Icon name="award" className="w-16 h-16 text-amber-500 mx-auto mb-4"/><h3 className="text-2xl font-bold text-amber-800 mb-2">المستوى الذهبي</h3><p className="text-amber-700 mb-6">لقد جمعت 1,250 نقطة ولاء</p><div className="w-full max-w-md mx-auto h-4 bg-amber-200 rounded-full overflow-hidden"><div className="h-full bg-amber-500 rounded-full" style={{width:'75%'}}></div></div><p className="text-sm text-amber-600 mt-2">250 نقطة تفصلك عن المستوى الماسي</p></div><h4 className="font-bold text-slate-800 mb-4">المكافآت المتاحة للاستبدال</h4><div className="grid md:grid-cols-2 gap-4">{[{title:'خصم 20 ₪ على الفاتورة القادمة',points:500},{title:'شهر مجاني عند التجديد السنوي',points:2000}].map((r,i)=><div key={i} className="p-4 rounded-xl bg-white border border-slate-200 flex justify-between items-center"><div><h5 className="font-bold text-slate-800">{r.title}</h5><p className="text-sm text-slate-500">{r.points} نقطة</p></div><Button variant={i===0?'primary':'outline'} className="!py-1.5 !px-3 !text-xs">استبدال</Button></div>)}</div></Card>;
+                if (tab === 'discounts') return <Card title="القسائم والخصومات النشطة لحسابك"><div className="grid md:grid-cols-2 gap-4">{[{code:'SUMMER2026',desc:'خصم 15% على دفع 3 أشهر مقدماً',expiry:'2026-08-31',active:true},{code:'WELCOME10',desc:'خصم 10% للمشتركين الملتزمين',expiry:'2026-12-31',active:true}].map((d,i)=><div key={i} className="p-6 rounded-xl border-2 border-dashed border-sky-300 bg-sky-50/50"><div className="flex justify-between items-start mb-3"><h4 className="font-bold text-sky-800 text-lg font-mono tracking-wider">{d.code}</h4><Badge color="emerald">نشط</Badge></div><p className="text-slate-600 mb-4">{d.desc}</p><p className="text-xs text-slate-500">ينتهي في: {d.expiry}</p></div>)}</div></Card>;
+                if (tab === 'profile') return <Card title="إعدادات الملف الشخصي"><div className="space-y-6 max-w-2xl"><div className="flex items-center gap-4 mb-6"><div className="w-20 h-20 rounded-full bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white text-2xl font-bold">م</div><div><h3 className="text-xl font-bold text-slate-800">محمد أحمد</h3><p className="text-slate-500">مشترك منذ 2025</p></div></div><div className="grid md:grid-cols-2 gap-4"><div><label className="block text-sm font-bold text-slate-700 mb-2">الاسم الكامل</label><input defaultValue="محمد أحمد" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none"/></div><div><label className="block text-sm font-bold text-slate-700 mb-2">رقم الهاتف</label><input defaultValue="0599123456" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none"/></div><div className="md:col-span-2"><label className="block text-sm font-bold text-slate-700 mb-2">العنوان التفصيلي</label><input defaultValue="غزة، حي الرمال، شارع عمر المختار" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none"/></div></div><Button variant="primary" className="w-full">حفظ التغييرات</Button></div></Card>;
+            }
+
+            // ORGANIZATION TABS
+            if (role === 'organization') {
+                if (tab === 'overview') return <OrgOverview />;
+                if (tab === 'families') return <Card title="قائمة الأسر المستحقة للدعم (مرتبة حسب مؤشر الاحتياج)" action={<Button variant="primary" icon="heart">تقييم أسرة جديدة</Button>}><DataTable columns={[{header:'اسم الأسرة',accessor:'name'},{header:'المنطقة',accessor:'area'},{header:'الحالة الصحية/الاجتماعية',accessor:'condition'},{header:'متوسط الدخل',accessor:'income'},{header:'مؤشر الأولوية',render:r=><div className="flex items-center gap-2"><div className="w-16 h-2 bg-slate-100 rounded-full overflow-hidden"><div className={`h-full rounded-full ${r.score>90?'bg-rose-500':r.score>80?'bg-amber-500':'bg-sky-500'}`} style={{width:`${r.score}%`}}></div></div><span className="font-bold text-slate-800">{r.score}/100</span></div>},{header:'إجراء',render:()=><Button variant="outline" className="!py-1.5 !px-3 !text-xs">عرض الملف الكامل</Button>}]} data={[{name:'عائلة أبو حمدان',area:'خان يونس',condition:'حرجة - أجهزة تنفس صناعي',income:'أقل من 1000 ₪',score:98},{name:'عائلة المصري',area:'غزة',condition:'شديدة - إعاقة حركية',income:'1500 ₪',score:92},{name:'عائلة الشوا',area:'رفح',condition:'شديدة - 5 أطفال تحت سن 10',income:'1200 ₪',score:88},{name:'عائلة أبو عودة',area:'شمال غزة',condition:'متوسطة - فقد رب الأسرة',income:'2000 ₪',score:75}]} /></Card>;
+                if (tab === 'requests') return <Card title="طلبات الدعم الجديدة قيد المراجعة"><DataTable columns={[{header:'رقم الطلب',accessor:'id'},{header:'اسم الأسرة',accessor:'family'},{header:'درجة الاحتياج',render:r=><Badge color={r.score>80?'rose':'amber'}>{r.score}/100</Badge>},{header:'إجراءات',render:()=><div className="flex gap-2"><Button variant="primary" className="!py-1 !px-3 !text-xs">موافقة</Button><Button variant="danger" className="!py-1 !px-3 !text-xs">رفض</Button></div>}]} data={[{id:'#REQ-9001',family:'عائلة الغصين',score:95},{id:'#REQ-9002',family:'عائلة أبو عودة',score:75}]} /></Card>;
+                if (tab === 'sponsorship') return <Card title="برامج الكفالة النشطة"><div className="grid md:grid-cols-2 gap-4">{[{title:'كفالة طاقة شتاء 2026',families:120,budget:'45,000 ₪',status:'نشط'},{title:'دعم الأجهزة الطبية المنزلية',families:35,budget:'28,000 ₪',status:'نشط'}].map((p,i)=><div key={i} className="p-6 rounded-xl border border-slate-200 bg-white"><div className="flex justify-between items-start mb-4"><h4 className="font-bold text-slate-800 text-lg">{p.title}</h4><Badge color="emerald">{p.status}</Badge></div><div className="grid grid-cols-2 gap-4 mb-4"><div><p className="text-xs text-slate-500">الأسر المكفولة</p><p className="text-xl font-bold text-slate-800">{p.families}</p></div><div><p className="text-xs text-slate-500">الميزانية المرصودة</p><p className="text-xl font-bold text-slate-800">{p.budget}</p></div></div><Button variant="outline" className="w-full">إدارة تفاصيل البرنامج</Button></div>)}</div></Card>;
+                if (tab === 'donations') return <Card title="سجل التبرعات والتمويل المرصود"><DataTable columns={[{header:'رقم العملية',accessor:'id'},{header:'اسم المتبرع/المؤسسة',accessor:'donor'},{header:'قيمة التبرع',accessor:'amount'},{header:'البرنامج الموجه له',accessor:'program'},{header:'حالة التحويل',render:r=><Badge color={r.status==='مستلم'?'emerald':'amber'}>{r.status}</Badge>}]} data={[{id:'DON-441',donor:'مؤسسة الإغاثة الدولية',amount:'50,000 ₪',program:'دعم الشتاء',status:'مستلم'},{id:'DON-442',donor:'تبرع فردي - أحمد ك.',amount:'500 ₪',program:'كفالة عامة',status:'قيد التحويل'},{id:'DON-443',donor:'جمعية الخير',amount:'15,000 ₪',program:'أجهزة طبية',status:'مستلم'}]} /></Card>;
+                if (tab === 'reports') return <Card title="التقارير وتحليلات الأثر"><div className="grid md:grid-cols-2 gap-4">{[{title:'التقرير الشهري للأثر الإنساني',type:'PDF',date:'يونيو 2026'},{title:'سجل التبرعات والمصروفات التفصيلي',type:'Excel',date:'يونيو 2026'},{title:'تقييم حالة الأسر المدعومة ميدانياً',type:'PDF',date:'مايو 2026'}].map((rep,i)=><div key={i} className="flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all"><div className="flex items-center gap-3"><div className="p-2 rounded-lg bg-rose-50 text-rose-500"><Icon name="file" className="w-5 h-5"/></div><div><h4 className="font-bold text-slate-800 text-sm">{rep.title}</h4><p className="text-xs text-slate-500">{rep.date} • {rep.type}</p></div></div><Button variant="ghost" icon="download" className="!p-2"></Button></div>)}</div></Card>;
+                if (tab === 'impact') return <Card title="مقاييس الأثر الإنساني"><div className="grid md:grid-cols-3 gap-6 mb-6">{[{label:'إجمالي الأسر المدعومة',value:'450',icon:'users',color:'sky'},{label:'إجمالي كيلو واط مُوفر',value:'12,500',icon:'zap',color:'emerald'},{label:'نسبة رضا المستفيدين',value:'98%',icon:'star',color:'amber'}].map((m,i)=><div key={i} className="p-6 rounded-xl bg-slate-50 text-center"><Icon name={m.icon} className={`w-8 h-8 text-${m.color}-500 mx-auto mb-3`}/><p className="text-3xl font-bold text-slate-800 mb-1">{m.value}</p><p className="text-sm text-slate-500">{m.label}</p></div>)}</div><Card title="نمو الأثر عبر الأشهر"><LineChart data={[{value:200},{value:250},{value:280},{value:320},{value:380},{value:450}]} color="#10b981" height={250} /></Card></Card>;
+                if (tab === 'settings') return <Card title="إعدادات المؤسسة"><div className="space-y-6 max-w-2xl"><div><label className="block text-sm font-bold text-slate-700 mb-2">اسم المؤسسة الرسمي</label><input defaultValue="مؤسسة الإغاثة والتنمية" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none"/></div><div><label className="block text-sm font-bold text-slate-700 mb-2">البريد الإلكتروني الرسمي</label><input defaultValue="info@relief-org.ps" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none"/></div><div className="flex items-center justify-between p-4 rounded-xl bg-slate-50"><div><h4 className="font-bold text-slate-800">إشعارات طلبات الدعم الجديدة</h4><p className="text-sm text-slate-500">استلام بريد إلكتروني عند وجود طلبات جديدة</p></div><div className="w-12 h-6 bg-emerald-500 rounded-full relative cursor-pointer"><div className="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 shadow-sm"></div></div></div><Button variant="primary" className="w-full">حفظ الإعدادات</Button></div></Card>;
+            }
+
+            // MUNICIPALITY TABS
+            if (role === 'municipality') {
+                if (tab === 'overview') return <MunicipalityOverview />;
+                if (tab === 'monitoring') return <Card title="مراقبة المولدات الحية في البلدية"><DataTable columns={[{header:'اسم المولد',accessor:'name'},{header:'الموقع',accessor:'location'},{header:'الحمل الحالي',accessor:'load'},{header:'حالة الاتصال',render:r=><Badge color={r.status==='متصل'?'emerald':r.status==='تحذير'?'amber':'rose'}>{r.status}</Badge>},{header:'آخر تحديث',accessor:'lastUpdate'}]} data={[{name:'مولد الرمال المركزي',location:'غزة',load:'85%',status:'متصل',lastUpdate:'الآن'},{name:'مولد جباليا 2',location:'شمال غزة',load:'92%',status:'تحذير',lastUpdate:'منذ 2 دقيقة'},{name:'مولد المواصي',location:'خان يونس',load:'0%',status:'منقطع',lastUpdate:'منذ ساعة'}]} /></Card>;
+                if (tab === 'coverage') return <Card title="مناطق التغطية والكثافة" action={<Button variant="primary" icon="plus">إضافة منطقة جديدة</Button>}><div className="grid md:grid-cols-2 gap-4 mb-6">{[{area:'حي الرمال',gens:4,subs:1200,coverage:'95%'},{area:'الشيخ رضوان',gens:3,subs:950,coverage:'88%'},{area:'تل الهوى',gens:5,subs:1500,coverage:'92%'}].map((a,i)=><div key={i} className="p-4 rounded-xl border border-slate-200 bg-white"><div className="flex justify-between items-start mb-3"><h4 className="font-bold text-slate-800">{a.area}</h4><Badge color="emerald">{a.coverage} تغطية</Badge></div><div className="grid grid-cols-2 gap-2 text-sm"><div><span className="text-slate-500">عدد المولدات:</span> <span className="font-bold">{a.gens}</span></div><div><span className="text-slate-500">إجمالي المشتركين:</span> <span className="font-bold">{a.subs}</span></div></div></div>)}</div></Card>;
+                if (tab === 'outages') return <Card title="تتبع بلاغات الانقطاعات"><DataTable columns={[{header:'رقم البلاغ',accessor:'id'},{header:'المنطقة المتأثرة',accessor:'area'},{header:'نوع الانقطاع',accessor:'type'},{header:'حالة المعالجة',render:r=><Badge color={r.status==='قيد المعالجة'?'amber':'emerald'}>{r.status}</Badge>},{header:'الوقت المقدر للإصلاح',accessor:'eta'}]} data={[{id:'#OUT-112',area:'حي السلام، خان يونس',type:'انقطاع كامل',status:'قيد المعالجة',eta:'ساعتان'},{id:'#OUT-110',area:'شارع عمر المختار، غزة',type:'انخفاض جزئي',status:'تم الإصلاح',eta:'-'}]} /></Card>;
+                if (tab === 'demand') return <Card title="تحليل وتوقعات الطلب على الطاقة"><div className="mb-6"><LineChart data={[{value:40},{value:35},{value:30},{value:28},{value:32},{value:45},{value:65},{value:85},{value:95},{value:88},{value:75},{value:60}]} color="#0ea5e9" height={300} /><div className="flex justify-between text-xs text-slate-500 mt-2 px-2">{['00','02','04','06','08','10','12','14','16','18','20','22'].map(d=><span key={d}>{d}:00</span>)}</div></div><div className="grid md:grid-cols-3 gap-4"><div className="p-4 rounded-xl bg-sky-50 border border-sky-100 text-center"><p className="text-sm text-sky-600 mb-1">ذروة الطلب المتوقعة اليوم</p><p className="text-2xl font-bold text-sky-800">6:00 - 9:00 مساءً</p></div><div className="p-4 rounded-xl bg-amber-50 border border-amber-100 text-center"><p className="text-sm text-amber-600 mb-1">عجز الطاقة المتوقع</p><p className="text-2xl font-bold text-amber-800">1.2 ميجا واط</p></div><div className="p-4 rounded-xl bg-emerald-50 border border-emerald-100 text-center"><p className="text-sm text-emerald-600 mb-1">كفاءة توزيع الشبكة</p><p className="text-2xl font-bold text-emerald-800">91%</p></div></div></Card>;
+                if (tab === 'infrastructure') return <Card title="سجل أصول البنية التحتية" action={<Button variant="primary" icon="plus">إضافة أصل جديد</Button>}><DataTable columns={[{header:'نوع الأصل',accessor:'type'},{header:'الموقع الجغرافي',accessor:'location'},{header:'حالة الصيانة',accessor:'condition'},{header:'تاريخ آخر فحص',accessor:'lastCheck'}]} data={[{type:'محول كهربائي رئيسي',location:'تقاطع الرمال',condition:'جيد',lastCheck:'2026-05-15'},{type:'كابل تغذية رئيسي',location:'شارع الجلاء',condition:'يحتاج استبدال عاجل',lastCheck:'2026-04-10'},{type:'عمود إنارة عام',location:'حي الزيتون',condition:'ممتاز',lastCheck:'2026-06-01'}]} /></Card>;
+                if (tab === 'gis') return <Card title="تحليلات GIS المتقدمة للبلدية" className="h-[600px]"><GazaMap activeRegion="gaza" onRegionClick={()=>{}} /></Card>;
+                if (tab === 'emergency') return <Card title="مركز الطوارئ والاستجابة السريعة" className="border-rose-100 bg-rose-50/30"><div className="grid md:grid-cols-2 gap-6 mb-6"><div className="p-6 rounded-xl bg-white border border-rose-200"><h4 className="font-bold text-rose-800 mb-4 flex items-center gap-2"><Icon name="alert" className="w-5 h-5"/> بلاغات الطوارئ النشطة</h4><div className="space-y-3">{[{desc:'انقطاع كامل عن مستشفى الشفاء',time:'منذ 10 دقائق',priority:'عاجل جداً'},{desc:'حريق صغير في غرفة مولد احتياطي',time:'منذ 25 دقيقة',priority:'عاجل'}].map((e,i)=><div key={i} className="p-3 rounded-lg bg-rose-50 border-r-4 border-rose-500"><div className="flex justify-between"><span className="font-bold text-slate-800 text-sm">{e.desc}</span><Badge color="rose">{e.priority}</Badge></div><p className="text-xs text-slate-500 mt-1">{e.time}</p></div>)}</div></div><div className="p-6 rounded-xl bg-white border border-slate-200"><h4 className="font-bold text-slate-800 mb-4">فرق الاستجابة السريعة</h4><div className="space-y-3">{[{team:'الفريق أ - الشمال',status:'متاح',location:'مقر البلدية'},{team:'الفريق ب - الوسط',status:'في مهمة ميدانية',location:'حي الرمال'},{team:'الفريق ج - الجنوب',status:'متاح',location:'مقر خان يونس'}].map((t,i)=><div key={i} className="flex justify-between items-center p-3 rounded-lg bg-slate-50"><div><p className="font-bold text-slate-800 text-sm">{t.team}</p><p className="text-xs text-slate-500">{t.location}</p></div><Badge color={t.status==='متاح'?'emerald':'amber'}>{t.status}</Badge></div>)}</div></div></div><Button variant="danger" className="w-full py-4 text-lg font-bold">إعلان حالة طوارئ عامة في الشبكة</Button></Card>;
+            }
+
+            return <div className="p-12 text-center text-slate-500 glass-card rounded-2xl">جاري تطوير هذا القسم...</div>;
+        };
+
+        // --- MAIN APP ---
+        const App = () => {
+            const [currentView, setCurrentView] = useState('home');
+            const [isAuthenticated, setIsAuthenticated] = useState(false);
+            const [userRole, setUserRole] = useState('subscriber');
+            const [activeTab, setActiveTab] = useState('overview');
+            const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+            const handleLogin = (role) => {
+                setUserRole(role);
+                setIsAuthenticated(true);
+                setActiveTab('overview');
+                setCurrentView(role);
+            };
+
+            const handleLogout = () => {
+                setIsAuthenticated(false);
+                setCurrentView('home');
+            };
+
+            const dashboardViews = ['admin', 'generator', 'subscriber', 'organization', 'municipality'];
+
+            const renderContent = () => {
+                if (currentView === 'home') return <HomePage setCurrentView={setCurrentView} />;
+                if (currentView === 'login') return <LoginPage onLogin={handleLogin} setCurrentView={setCurrentView} />;
+                if (currentView === 'register') return (
+                    <div className="pt-24 pb-16 min-h-screen bg-slate-50 flex items-center justify-center px-4 animate-fade-in">
+                        <div className="w-full max-w-md glass-card rounded-3xl p-8 shadow-2xl">
+                            <div className="text-center mb-8">
+                                <div className="inline-flex p-4 rounded-2xl bg-gradient-to-br from-sky-500 to-emerald-500 text-white mb-4"><Icon name="user" className="w-8 h-8" /></div>
+                                <h2 className="text-2xl font-bold text-slate-800">إنشاء حساب جديد</h2>
+                                <p className="text-slate-500 text-sm mt-2">انضم إلى منصة الطاقة الذكية</p>
+                            </div>
+                            <div className="space-y-4">
+                                <input type="text" placeholder="الاسم الكامل" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none" />
+                                <input type="email" placeholder="البريد الإلكتروني" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none" />
+                                <input type="tel" placeholder="رقم الهاتف" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none" />
+                                <select className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none">
+                                    <option>مشترك</option><option>مالك مولد</option><option>مؤسسة إنسانية</option>
+                                </select>
+                                <input type="password" placeholder="كلمة المرور" className="w-full px-4 py-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-500 focus:outline-none" />
+                                <button onClick={() => handleLogin('subscriber')} className="w-full py-4 rounded-xl bg-gradient-to-l from-sky-500 to-emerald-500 text-white font-bold text-lg hover:shadow-xl transition-all">إنشاء الحساب</button>
+                                <p className="text-center text-sm text-slate-500">لديك حساب بالفعل؟ <button onClick={() => setCurrentView('login')} className="text-sky-600 font-bold hover:underline">تسجيل الدخول</button></p>
+                            </div>
+                        </div>
+                    </div>
+                );
+
+                const simplePages = {
+                    'about': { title: 'من نحن', content: <p>منصة الطاقة الذكية هي مبادرة وطنية رائدة تهدف إلى تحويل إدارة مولدات الكهرباء في قطاع غزة من خلال تقنيات الذكاء الاصطناعي وإنترنت الأشياء. نعمل على توفير حلول مستدامة وشفافة تربط بين مالكي المولدات، المشتركين، والمؤسسات الإنسانية لضمان وصول الطاقة لمن يحتاجها بأعلى كفاءة وأقل تكلفة.</p> },
+                    'services': { title: 'خدماتنا', content: <p>نقدم مجموعة متكاملة من الخدمات تشمل: إدارة المولدات الكهربائية، الفوترة الذكية، التنبؤ بالأعطال بالذكاء الاصطناعي، توزيع الأحمال، الدعم الإنساني للأسر المحتاجة، وبرامج الولاء والخصومات للمشتركين.</p> },
+                    'features': { title: 'مميزات المنصة', content: <p>تتميز منصتنا بتقنيات متقدمة تشمل الذكاء الاصطناعي للتنبؤ بالأعطال، خوارزميات موازنة الأحمال، نظام فوترة آلي دقيق، خرائط GIS تفاعلية، ونظام دعم إنساني ذكي يربط المحتاجين بالمانحين بشفافية كاملة.</p> },
+                    'humanitarian': { title: 'الدعم الإنساني', content: <p>برنامجنا الإنساني يهدف إلى ضمان وصول الطاقة الكهربائية للأسر الأكثر احتياجاً في قطاع غزة. نستخدم خوارزمية ذكية لتقييم درجة الاحتياج بناءً على الدخل، الحجم، الحالات الصحية، والإعاقات، ثم نطابق هذه الأسر مع المؤسسات المانحة.</p> },
+                    'organizations': { title: 'المؤسسات والشركاء', content: <p>نعمل مع أكثر من 85 مؤسسة إنسانية محلية ودولية لضمان وصول الدعم لمن يحتاجه. شركاؤنا يشملون مؤسسات الأمم المتحدة، الجمعيات الخيرية، والمؤسسات الحكومية.</p> },
+                    'ai-features': { title: 'مميزات الذكاء الاصطناعي', content: <p>نستخدم أحدث تقنيات التعلم الآلي لتحليل بيانات الاستهلاك، التنبؤ بالأعطال قبل حدوثها بـ 72 ساعة، موازنة الأحمال تلقائياً، وتصنيف الشكاوى ذكياً. دقة تنبؤاتنا تتجاوز 94%.</p> },
+                    'gis': { title: 'خرائط التغطية', content: <p>نظام GIS متكامل يوفر تغطية جغرافية شاملة لجميع محافظات غزة الخمس. يعرض مواقع المولدات، مناطق التغطية، الحالات الإنسانية، ومناطق الانقطاع في الوقت الفعلي.</p> },
+                    'contact': { title: 'اتصل بنا', content: <div className="space-y-4"><p>نحن هنا لمساعدتك. يمكنك التواصل معنا عبر:</p><ul className="list-disc pr-5 space-y-2"><li>البريد الإلكتروني: info@smartenergy.ps</li><li>الهاتف: +970 8 2123456</li><li>العنوان: غزة، فلسطين</li><li>ساعات العمل: 24/7 للدعم الفني</li></ul></div> },
+                    'faq': { title: 'الأسئلة الشائعة', content: <div className="space-y-4"><div><h4 className="font-bold text-slate-800">كيف يمكنني الاشتراك؟</h4><p>يمكنك إنشاء حساب من خلال صفحة التسجيل واختيار نوع حسابك.</p></div><div><h4 className="font-bold text-slate-800">كيف يعمل الدعم الإنساني؟</h4><p>نقيم احتياج الأسر ثم نطابقها مع المؤسسات المانحة تلقائياً.</p></div><div><h4 className="font-bold text-slate-800">ما هي طرق الدفع المتاحة؟</h4><p>نقبل الدفع الإلكتروني، التحويل البنكي، والدفع النقدي عبر الوكلاء.</p></div></div> },
+                    'privacy': { title: 'سياسة الخصوصية', content: <p>نلتزم بحماية بياناتك الشخصية وفقاً لأعلى معايير الأمان. لا نشارك بياناتك مع أي طرف ثالث دون موافقتك الصريحة. جميع البيانات مشفرة ومخزنة في خوادم آمنة.</p> },
+                    'terms': { title: 'الشروط والأحكام', content: <p>باستخدامك لمنصة الطاقة الذكية، فإنك توافق على الالتزام بشروط الخدمة وسياسة الخصوصية. نحتفظ بالحق في تعديل هذه الشروط في أي وقت مع إشعار المستخدمين مسبقاً.</p> },
+                };
+
+                if (simplePages[currentView]) return <SimplePage title={simplePages[currentView].title} content={simplePages[currentView].content} />;
+
+                if (dashboardViews.includes(currentView)) {
+                    const tabTitles = {
+                        overview: 'نظرة عامة', users: 'إدارة المستخدمين', generators: 'إدارة المولدات', organizations: 'المؤسسات',
+                        support: 'طلبات الدعم', analytics: 'التحليلات', ai: 'مراقبة الذكاء الاصطناعي', notifications: 'مركز الإشعارات',
+                        gis: 'مركز الخرائط', audit: 'سجلات التدقيق', settings: 'الإعدادات', subscribers: 'المشتركون',
+                        billing: 'الفوترة والفواتير', payments: 'المدفوعات', debts: 'الديون المستحقة', load: 'مراقبة الأحمال',
+                        faults: 'التنبؤ بالأعطال', maintenance: 'الصيانة', offers: 'العروض والخصومات', ratings: 'تقييمات العملاء',
+                        reports: 'التقارير', subscription: 'اشتراكي', consumption: 'الاستهلاك', bills: 'الفواتير',
+                        complaints: 'الشكاوى', loyalty: 'برنامج الولاء', discounts: 'الخصومات', profile: 'الملف الشخصي',
+                        families: 'الأسر المدعومة', requests: 'طلبات الدعم', sponsorship: 'برنامج الكفالة', donations: 'إدارة التبرعات',
+                        impact: 'مقاييس الأثر', monitoring: 'مراقبة المولدات', coverage: 'مناطق التغطية', outages: 'تتبع الانقطاعات',
+                        demand: 'تحليل الطلب', infrastructure: 'تقارير البنية', emergency: 'مركز الطوارئ',
+                    };
+
+                    return (
+                        <div className="min-h-screen bg-slate-50 flex">
+                            <Sidebar role={userRole} activeTab={activeTab} setActiveTab={setActiveTab} collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
+                            <div className={`flex-1 transition-all duration-300 ${sidebarCollapsed ? 'lg:mr-20' : 'lg:mr-72'}`}>
+                                <DashboardTopbar title={tabTitles[activeTab] || 'نظرة عامة'} role={userRole} onLogout={handleLogout} onMenuToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
+                                <main className="p-6 max-w-7xl mx-auto">
+                                    {renderTabContent(userRole, activeTab)}
+                                </main>
+                            </div>
+                        </div>
+                    );
+                }
+
+                return <HomePage setCurrentView={setCurrentView} />;
+            };
+
+            return (
+                <div className="font-sans">
+                    {!dashboardViews.includes(currentView) && <Navbar currentView={currentView} setCurrentView={setCurrentView} isAuthenticated={isAuthenticated} onLogout={handleLogout} />}
+                    {renderContent()}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
